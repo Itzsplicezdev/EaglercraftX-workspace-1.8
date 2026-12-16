@@ -1,4 +1,18 @@
 
+ Hylex Client Developers
+ ~~~~~~~~~~~~~~~~~~~~~~~
+
+Itzsplicez:
+
+- Focused on mob and entity implementation
+- Developed item related features
+
+Wurple:
+
+- Focused on biome implementation
+- Developed dimensionm related features
+- Expanded hooks
+
  EaglercraftX Developers
  ~~~~~~~~~~~~~~~~~~~~~~~
 

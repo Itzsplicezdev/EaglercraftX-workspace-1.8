@@ -1546,6 +1546,9 @@ public class Block {
 				.setStepSound(soundTypeWood).setUnlocalizedName("doorAcacia").disableStats());
 		registerBlock(197, (String) "dark_oak_door", (new BlockDoor(Material.wood)).setHardness(3.0F)
 				.setStepSound(soundTypeWood).setUnlocalizedName("doorDarkOak").disableStats());
+		// Hylex: blocks declared by the jars in hylex/mods (generated, see hylex-tools/GenerateMods.java)
+		hylex.GeneratedBlocks.registerAll();
+
 		blockRegistry.validateKey();
 
 		for (Block block13 : blockRegistry) {
@@ -1621,6 +1624,13 @@ public class Block {
 
 	private static void registerBlock(int id, String textualID, Block block_) {
 		registerBlock(id, new ResourceLocation(textualID), block_);
+	}
+
+	/**
+	 * Hylex: public entry point so generated mod blocks can be put in the registry.
+	 */
+	public static void registerModBlock(int id, String name, Block block_) {
+		registerBlock(id, name, block_);
 	}
 
 	public static enum EnumOffsetType {

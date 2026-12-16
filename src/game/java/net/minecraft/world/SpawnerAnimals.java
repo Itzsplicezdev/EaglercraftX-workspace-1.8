@@ -141,8 +141,7 @@ public final class SpawnerAnimals {
 											if (spawnHostileMobs.canCreatureTypeSpawnHere(enumcreaturetype,
 													biomegenbase$spawnlistentry, blockpos1)
 													&& canCreatureTypeSpawnAtLocation(
-															EntitySpawnPlacementRegistry.getPlacementForEntity(
-																	biomegenbase$spawnlistentry.entityClass),
+															hylex.ModMobs.placement(biomegenbase$spawnlistentry.entityClass),
 															spawnHostileMobs, blockpos1)) {
 												EntityLiving entityliving;
 												try {

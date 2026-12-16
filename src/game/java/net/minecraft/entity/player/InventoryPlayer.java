@@ -313,6 +313,13 @@ public class InventoryPlayer implements IInventory {
 			}
 		}
 
+		for (int i = 0; i < this.armorInventory.length; ++i) {
+			ItemStack worn = this.armorInventory[i];
+			if (worn != null && worn.getItem() instanceof hylex.ModArmor) {
+				((hylex.ModArmor) worn.getItem()).onArmorTick(this.player.worldObj, this.player, worn);
+			}
+		}
+
 	}
 
 	/**+

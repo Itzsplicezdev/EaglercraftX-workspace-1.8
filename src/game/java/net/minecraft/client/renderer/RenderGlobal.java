@@ -1258,7 +1258,8 @@ public class RenderGlobal implements IWorldAccess, IResourceManagerReloadListene
 			this.renderSkyEnd();
 		} else if (this.mc.theWorld.provider.isSurfaceWorld()) {
 			GlStateManager.disableTexture2D();
-			Vec3 vec3 = this.theWorld.getSkyColor(this.mc.getRenderViewEntity(), partialTicks);
+			Vec3 vec3 = hylex.ModDimensions.skyColor(this.theWorld, this.mc.getRenderViewEntity(), partialTicks,
+					this.theWorld.getSkyColor(this.mc.getRenderViewEntity(), partialTicks)); // Hylex: dimension / biome sky
 			float f = (float) vec3.xCoord;
 			float f1 = (float) vec3.yCoord;
 			float f2 = (float) vec3.zCoord;

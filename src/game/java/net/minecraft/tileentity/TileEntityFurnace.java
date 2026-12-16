@@ -329,6 +329,11 @@ public class TileEntityFurnace extends TileEntityLockable implements ITickable, 
 		if (parItemStack == null) {
 			return 0;
 		} else {
+			int hylexFuel = hylex.ModFuel.burnTime(parItemStack); // Hylex: fuel from jars (-1 = not declared)
+			if (hylexFuel >= 0) {
+				return hylexFuel;
+			}
+
 			Item item = parItemStack.getItem();
 			if (item instanceof ItemBlock && Block.getBlockFromItem(item) != Blocks.air) {
 				Block block = Block.getBlockFromItem(item);

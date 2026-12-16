@@ -36,12 +36,6 @@ public class GuiVideoSettings extends GuiScreen {
 	private GameSettings guiGameSettings;
 	private GuiListExtended optionsRowList;
 	private boolean vsyncLock = false;
-	/**
-	 * + An array of all of GameSettings.Options's video options.
-	 */
-	/**+
-	 * An array of all of GameSettings.Options's video options.
-	 */
 	private static final GameSettings.Options[] videoOptions = new GameSettings.Options[] {
 			GameSettings.Options.GRAPHICS, GameSettings.Options.RENDER_DISTANCE, GameSettings.Options.AMBIENT_OCCLUSION,
 			GameSettings.Options.FRAMERATE_LIMIT, GameSettings.Options.EAGLER_VSYNC, GameSettings.Options.ANAGLYPH,
@@ -61,11 +55,6 @@ public class GuiVideoSettings extends GuiScreen {
 		this.guiGameSettings = gameSettingsIn;
 	}
 
-	/**+
-	 * Adds the buttons (and other controls) to the screen in
-	 * question. Called when the GUI is displayed and when the
-	 * window resizes, the buttonList is cleared beforehand.
-	 */
 	public void initGui() {
 		this.screenTitle = I18n.format("options.videoTitle", new Object[0]);
 		this.buttonList.clear();
@@ -98,9 +87,6 @@ public class GuiVideoSettings extends GuiScreen {
 		}
 	}
 
-	/**+
-	 * Handles mouse input.
-	 */
 	public void handleMouseInput() throws IOException {
 		super.handleMouseInput();
 		this.optionsRowList.handleMouseInput();
@@ -111,10 +97,6 @@ public class GuiVideoSettings extends GuiScreen {
 		this.optionsRowList.handleTouchInput();
 	}
 
-	/**+
-	 * Called by the controls from the buttonList when activated.
-	 * (Mouse pressed for buttons)
-	 */
 	protected void actionPerformed(GuiButton parGuiButton) {
 		if (parGuiButton.enabled) {
 			if (parGuiButton.id == 200) {
@@ -129,10 +111,6 @@ public class GuiVideoSettings extends GuiScreen {
 		}
 	}
 
-	/**+
-	 * Called when the mouse is clicked. Args : mouseX, mouseY,
-	 * clickedButton
-	 */
 	protected void mouseClicked(int parInt1, int parInt2, int parInt3) {
 		int i = this.guiGameSettings.guiScale;
 		super.mouseClicked(parInt1, parInt2, parInt3);
@@ -148,10 +126,6 @@ public class GuiVideoSettings extends GuiScreen {
 
 	}
 
-	/**+
-	 * Called when a mouse button is released. Args : mouseX,
-	 * mouseY, releaseButton
-	 */
 	protected void mouseReleased(int i, int j, int k) {
 		int l = this.guiGameSettings.guiScale;
 		super.mouseReleased(i, j, k);
@@ -165,14 +139,12 @@ public class GuiVideoSettings extends GuiScreen {
 
 	}
 
-	/**+
-	 * Draws the screen and all the components in it. Args : mouseX,
-	 * mouseY, renderPartialTicks
-	 */
 	public void drawScreen(int i, int j, float f) {
 		this.drawDefaultBackground();
 		this.optionsRowList.drawScreen(i, j, f);
-		this.drawCenteredString(this.fontRendererObj, this.screenTitle, this.width / 2, 5, 16777215);
+		drawRect(0, 31, this.width, 32, 0x55FFFFFF);
+		drawRect(0, this.height - 32, this.width, this.height - 31, 0x55FFFFFF);
+		GuiTheme.drawTitle(this, this.screenTitle, this.width / 2, 12);
 		super.drawScreen(i, j, f);
 	}
 

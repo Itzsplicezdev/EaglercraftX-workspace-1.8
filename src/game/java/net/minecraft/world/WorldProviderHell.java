@@ -1,5 +1,6 @@
 package net.minecraft.world;
 
+import hylex.ModChunkProvider;
 import net.minecraft.util.Vec3;
 import net.minecraft.world.biome.BiomeGenBase;
 import net.minecraft.world.biome.WorldChunkManagerHell;
@@ -63,8 +64,8 @@ public class WorldProviderHell extends WorldProvider {
 	 * world
 	 */
 	public IChunkProvider createChunkGenerator() {
-		return new ChunkProviderHell(this.worldObj, this.worldObj.getWorldInfo().isMapFeaturesEnabled(),
-				this.worldObj.getSeed());
+		return ModChunkProvider.wrapIfNeeded(new ChunkProviderHell(this.worldObj,
+				this.worldObj.getWorldInfo().isMapFeaturesEnabled(), this.worldObj.getSeed()), this.worldObj, 1); // Hylex
 	}
 
 	/**+

@@ -2,6 +2,8 @@ package net.minecraft.client.renderer.entity;
 
 import java.util.Map;
 
+import hylex.GeneratedMobs;
+
 import com.google.common.collect.Maps;
 
 import net.lax1dude.eaglercraft.v1_8.EagRuntime;
@@ -216,6 +218,7 @@ public class RenderManager {
 		this.entityRenderMap.put(EntityFishHook.class, new RenderFish(this));
 		this.entityRenderMap.put(EntityHorse.class, new RenderHorse(this, new ModelHorse(), 0.75F));
 		this.entityRenderMap.put(EntityLightningBolt.class, new RenderLightningBolt(this));
+		GeneratedMobs.registerRenderers(this, this.entityRenderMap); // Hylex: renderers for mobs from the jars
 		this.playerRenderer = new RenderPlayer(this);
 		this.skinMap.put("default", this.playerRenderer);
 		this.skinMap.put("slim", new RenderPlayer(this, true, false));

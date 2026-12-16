@@ -25,12 +25,12 @@ import net.minecraft.world.World;
 
 /**+
  * This portion of EaglercraftX contains deobfuscated Minecraft 1.8 source code.
- * 
+ *
  * Minecraft 1.8.8 bytecode is (c) 2015 Mojang AB. "Do not distribute!"
  * Mod Coder Pack v9.18 deobfuscation configs are (c) Copyright by the MCP Team
- * 
+ *
  * EaglercraftX 1.8 patch files (c) 2022-2025 lax1dude, ayunami2000. All Rights Reserved.
- * 
+ *
  * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
  * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
  * WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED.
@@ -41,18 +41,12 @@ import net.minecraft.world.World;
  * WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
  * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
  * POSSIBILITY OF SUCH DAMAGE.
- * 
+ *
  */
 public class CraftingManager {
 	private static CraftingManager instance;
-	/**+
-	 * A list of all the recipes added
-	 */
 	private final List<IRecipe> recipes = Lists.newArrayList();
 
-	/**+
-	 * Returns the static instance of this class
-	 */
 	public static CraftingManager getInstance() {
 		if (instance == null) {
 			instance = new CraftingManager();
@@ -372,6 +366,8 @@ public class CraftingManager {
 		this.addRecipe(new ItemStack(Items.armor_stand, 1),
 				new Object[] { "///", " / ", "/_/", Character.valueOf('/'), Items.stick, Character.valueOf('_'),
 						new ItemStack(Blocks.stone_slab, 1, BlockStoneSlab.EnumType.STONE.getMetadata()) });
+		hylex.GeneratedRecipes.registerCrafting(this);
+
 		Collections.sort(this.recipes, new Comparator<IRecipe>() {
 			public int compare(IRecipe parIRecipe, IRecipe parIRecipe2) {
 				return parIRecipe instanceof ShapelessRecipes && parIRecipe2 instanceof ShapedRecipes ? 1
@@ -382,9 +378,6 @@ public class CraftingManager {
 		});
 	}
 
-	/**+
-	 * Adds an IRecipe to the list of crafting recipes.
-	 */
 	public ShapedRecipes addRecipe(ItemStack stack, Object... recipeComponents) {
 		String s = "";
 		int i = 0;
@@ -439,9 +432,6 @@ public class CraftingManager {
 		return shapedrecipes;
 	}
 
-	/**+
-	 * Adds a shapeless crafting recipe to the the game.
-	 */
 	public void addShapelessRecipe(ItemStack stack, Object... recipeComponents) {
 		ArrayList arraylist = Lists.newArrayList();
 
@@ -464,16 +454,10 @@ public class CraftingManager {
 		this.recipes.add(new ShapelessRecipes(stack, arraylist));
 	}
 
-	/**+
-	 * Adds an IRecipe to the list of crafting recipes.
-	 */
 	public void addRecipe(IRecipe recipe) {
 		this.recipes.add(recipe);
 	}
 
-	/**+
-	 * Retrieves an ItemStack that has multiple recipes for it.
-	 */
 	public ItemStack findMatchingRecipe(InventoryCrafting worldIn, World parWorld) {
 		for (int i = 0, l = this.recipes.size(); i < l; ++i) {
 			IRecipe irecipe = this.recipes.get(i);
@@ -502,9 +486,6 @@ public class CraftingManager {
 		return aitemstack;
 	}
 
-	/**+
-	 * returns the List<> of all recipes
-	 */
 	public List<IRecipe> getRecipeList() {
 		return this.recipes;
 	}

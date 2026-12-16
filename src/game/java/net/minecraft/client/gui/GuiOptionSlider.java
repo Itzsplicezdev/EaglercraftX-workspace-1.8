@@ -52,19 +52,10 @@ public class GuiOptionSlider extends GuiButton {
 		return options;
 	}
 
-	/**+
-	 * Returns 0 if the button is disabled, 1 if the mouse is NOT
-	 * hovering over this button and 2 if it IS hovering over this
-	 * button.
-	 */
 	protected int getHoverState(boolean var1) {
 		return 0;
 	}
 
-	/**+
-	 * Fired when the mouse button is dragged. Equivalent of
-	 * MouseListener.mouseDragged(MouseEvent e).
-	 */
 	protected void mouseDragged(Minecraft minecraft, int i, int var3) {
 		if (this.visible) {
 			if (this.dragging) {
@@ -76,19 +67,20 @@ public class GuiOptionSlider extends GuiButton {
 				this.displayString = minecraft.gameSettings.getKeyBinding(this.options);
 			}
 
-			minecraft.getTextureManager().bindTexture(buttonTextures);
-			GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-			this.drawTexturedModalRect(this.xPosition + (int) (this.sliderValue * (float) (this.width - 8)),
-					this.yPosition, 0, 66, 4, 20);
-			this.drawTexturedModalRect(this.xPosition + (int) (this.sliderValue * (float) (this.width - 8)) + 4,
-					this.yPosition, 196, 66, 4, 20);
+			if (minecraft.theWorld == null) {
+				int knobX = this.xPosition + 2 + (int) (this.sliderValue * (float) (this.width - 8));
+				drawRect(knobX, this.yPosition + 2, knobX + 4, this.yPosition + this.height - 2, 0xFFFFFFFF);
+			} else {
+				minecraft.getTextureManager().bindTexture(buttonTextures);
+				GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+				this.drawTexturedModalRect(this.xPosition + (int) (this.sliderValue * (float) (this.width - 8)),
+						this.yPosition, 0, 66, 4, 20);
+				this.drawTexturedModalRect(this.xPosition + (int) (this.sliderValue * (float) (this.width - 8)) + 4,
+						this.yPosition, 196, 66, 4, 20);
+			}
 		}
 	}
 
-	/**+
-	 * Returns true if the mouse has been pressed on this control.
-	 * Equivalent of MouseListener.mousePressed(MouseEvent e).
-	 */
 	public boolean mousePressed(Minecraft minecraft, int i, int j) {
 		if (super.mousePressed(minecraft, i, j)) {
 			this.sliderValue = (float) (i - (this.xPosition + 4)) / (float) (this.width - 8);
@@ -102,10 +94,6 @@ public class GuiOptionSlider extends GuiButton {
 		}
 	}
 
-	/**+
-	 * Fired when the mouse button is released. Equivalent of
-	 * MouseListener.mouseReleased(MouseEvent e).
-	 */
 	public void mouseReleased(int var1, int var2) {
 		this.dragging = false;
 	}

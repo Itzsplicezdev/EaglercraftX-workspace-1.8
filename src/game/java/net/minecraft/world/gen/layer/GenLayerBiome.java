@@ -1,5 +1,6 @@
 package net.minecraft.world.gen.layer;
 
+import hylex.ModBiomes;
 import net.minecraft.world.WorldType;
 import net.minecraft.world.biome.BiomeGenBase;
 import net.minecraft.world.gen.ChunkProviderSettings;
@@ -98,6 +99,14 @@ public class GenLayerBiome extends GenLayer {
 					aint1[j1 + i1 * k] = this.field_151620_f[this.nextInt(this.field_151620_f.length)].biomeID;
 				} else {
 					aint1[j1 + i1 * k] = BiomeGenBase.mushroomIsland.biomeID;
+				}
+
+				// Hylex: custom biomes with biome.<id>.rarity replace a share of the land cells
+				if (ModBiomes.hasRare() && this.field_175973_g == null) {
+					int cur = aint1[j1 + i1 * k];
+					if (!isBiomeOceanic(cur) && cur != BiomeGenBase.mushroomIsland.biomeID) {
+						aint1[j1 + i1 * k] = ModBiomes.rollLand(cur, this.nextInt(10000));
+					}
 				}
 			}
 		}

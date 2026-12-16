@@ -48,6 +48,9 @@ public class ItemPickaxe extends ItemTool {
 	 * Check whether this Item can harvest the given Block
 	 */
 	public boolean canHarvestBlock(Block blockIn) {
+		if (hylex.ModHarvest.needsIron(blockIn)) { // Hylex: jar blocks that need an iron pickaxe or better
+			return this.toolMaterial.getHarvestLevel() >= hylex.ModHarvest.IRON_LEVEL;
+		}
 		return blockIn == Blocks.obsidian ? this.toolMaterial.getHarvestLevel() == 3
 				: (blockIn != Blocks.diamond_block && blockIn != Blocks.diamond_ore
 						? (blockIn != Blocks.emerald_ore && blockIn != Blocks.emerald_block

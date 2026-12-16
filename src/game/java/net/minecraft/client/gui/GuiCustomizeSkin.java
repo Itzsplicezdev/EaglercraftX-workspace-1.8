@@ -26,6 +26,7 @@ import net.minecraft.entity.player.EnumPlayerModelParts;
 public class GuiCustomizeSkin extends GuiScreen {
 	private final GuiScreen parentScreen;
 	private String title;
+	private int panelBottom;
 
 	private GuiButton enableFNAWSkinsButton;
 
@@ -33,11 +34,6 @@ public class GuiCustomizeSkin extends GuiScreen {
 		this.parentScreen = parentScreenIn;
 	}
 
-	/**+
-	 * Adds the buttons (and other controls) to the screen in
-	 * question. Called when the GUI is displayed and when the
-	 * window resizes, the buttonList is cleared beforehand.
-	 */
 	public void initGui() {
 		int i = 0;
 		this.title = I18n.format("options.skinCustomisation.title", new Object[0]);
@@ -60,12 +56,9 @@ public class GuiCustomizeSkin extends GuiScreen {
 						+ I18n.format(mc.gameSettings.enableFNAWSkins ? "options.on" : "options.off")));
 		this.buttonList.add(new GuiButton(200, this.width / 2 - 100, this.height / 6 + 40 + 24 * (i >> 1),
 				I18n.format("gui.done", new Object[0])));
+		this.panelBottom = this.height / 6 + 40 + 24 * (i >> 1) + 30;
 	}
 
-	/**+
-	 * Called by the controls from the buttonList when activated.
-	 * (Mouse pressed for buttons)
-	 */
 	protected void actionPerformed(GuiButton parGuiButton) {
 		if (parGuiButton.enabled) {
 			if (parGuiButton.id == 200) {
@@ -85,13 +78,12 @@ public class GuiCustomizeSkin extends GuiScreen {
 		}
 	}
 
-	/**+
-	 * Draws the screen and all the components in it. Args : mouseX,
-	 * mouseY, renderPartialTicks
-	 */
 	public void drawScreen(int i, int j, float f) {
 		this.drawDefaultBackground();
-		this.drawCenteredString(this.fontRendererObj, this.title, this.width / 2, 20, 16777215);
+		if (this.mc.theWorld == null) {
+			GuiTheme.drawPanel(this.width / 2 - 165, this.height / 6 - 12, this.width / 2 + 165, this.panelBottom);
+		}
+		GuiTheme.drawTitle(this, this.title, this.width / 2, 20);
 		super.drawScreen(i, j, f);
 	}
 
@@ -103,10 +95,6 @@ public class GuiCustomizeSkin extends GuiScreen {
 			s = I18n.format("options.off", new Object[0]);
 		}
 
-		/*
-		 * TODO: I changed this to getUnformattedText() from getFormattedText() because
-		 * the latter was returning a pink formatting code at the end for no reason
-		 */
 		return playerModelParts.func_179326_d().getUnformattedText() + ": " + s;
 	}
 

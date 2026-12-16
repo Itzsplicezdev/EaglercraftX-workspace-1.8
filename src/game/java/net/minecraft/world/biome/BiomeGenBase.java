@@ -5,6 +5,9 @@ import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 
 import java.util.Collections;
+
+import hylex.GeneratedBiomes;
+import hylex.GeneratedMobs;
 import java.util.List;
 import java.util.Map;
 import net.lax1dude.eaglercraft.v1_8.EaglercraftRandom;
@@ -608,6 +611,10 @@ public abstract class BiomeGenBase {
 		extremeHills.createMutation();
 		extremeHillsPlus.createMutation();
 		megaTaiga.createMutatedBiome(megaTaigaHills.biomeID + 128).setBiomeName("Redwood Taiga Hills M");
+
+		GeneratedBiomes.register(); // Hylex: new biomes declared by jars (biomes=...), before mob spawns are added
+		GeneratedMobs.registerBiomes(); // Hylex: natural spawns for mobs from the jars (after all mutations exist)
+		GeneratedBiomes.apply(); // Hylex: biomes switched off by jars (disableBiomes=...)
 
 		explorationBiomesList.clear();
 

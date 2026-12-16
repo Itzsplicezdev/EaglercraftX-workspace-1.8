@@ -1,5 +1,6 @@
 package net.minecraft.world.biome;
 
+import hylex.ModBiomes;
 import java.util.Arrays;
 import java.util.List;
 import net.lax1dude.eaglercraft.v1_8.EaglercraftRandom;
@@ -37,20 +38,15 @@ public class WorldChunkManagerHell extends WorldChunkManager {
 	/**+
 	 * Returns the biome generator
 	 */
-	public BiomeGenBase getBiomeGenerator(BlockPos var1) {
-		return this.biomeGenerator;
+	public BiomeGenBase getBiomeGenerator(BlockPos var1) { // Hylex: Nether/End biomes from jars
+		return ModBiomes.dimensionBiome(this.biomeGenerator, var1.getX(), var1.getZ());
 	}
 
 	/**+
 	 * Returns an array of biomes for the location input.
 	 */
 	public BiomeGenBase[] getBiomesForGeneration(BiomeGenBase[] abiomegenbase, int var2, int var3, int i, int j) {
-		if (abiomegenbase == null || abiomegenbase.length < i * j) {
-			abiomegenbase = new BiomeGenBase[i * j];
-		}
-
-		Arrays.fill(abiomegenbase, 0, i * j, this.biomeGenerator);
-		return abiomegenbase;
+		return this.fill(abiomegenbase, var2, var3, i, j, 2); // quarter-scale coordinates
 	}
 
 	/**+
@@ -72,12 +68,7 @@ public class WorldChunkManagerHell extends WorldChunkManager {
 	 * Args: oldBiomeList, x, z, width, depth
 	 */
 	public BiomeGenBase[] loadBlockGeneratorData(BiomeGenBase[] abiomegenbase, int var2, int var3, int i, int j) {
-		if (abiomegenbase == null || abiomegenbase.length < i * j) {
-			abiomegenbase = new BiomeGenBase[i * j];
-		}
-
-		Arrays.fill(abiomegenbase, 0, i * j, this.biomeGenerator);
-		return abiomegenbase;
+		return this.fill(abiomegenbase, var2, var3, i, j, 0);
 	}
 
 	/**+
@@ -87,6 +78,19 @@ public class WorldChunkManagerHell extends WorldChunkManager {
 	 */
 	public BiomeGenBase[] getBiomeGenAt(BiomeGenBase[] abiomegenbase, int i, int j, int k, int l, boolean var6) {
 		return this.loadBlockGeneratorData(abiomegenbase, i, j, k, l);
+	}
+
+	/** Hylex: one biome per column, from ModBiomes.dimensionBiome (the vanilla biome when no jar adds any). */
+	private BiomeGenBase[] fill(BiomeGenBase[] a, int x, int z, int w, int l, int scale) {
+		if (a == null || a.length < w * l) {
+			a = new BiomeGenBase[w * l];
+		}
+		for (int j = 0; j < l; ++j) {
+			for (int i = 0; i < w; ++i) {
+				a[i + j * w] = ModBiomes.dimensionBiome(this.biomeGenerator, (x + i) << scale, (z + j) << scale);
+			}
+		}
+		return a;
 	}
 
 	public BlockPos findBiomePosition(int i, int j, int k, List<BiomeGenBase> list, EaglercraftRandom random) {

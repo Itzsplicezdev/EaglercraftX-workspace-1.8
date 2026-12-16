@@ -63,11 +63,6 @@ public class GuiOptions extends GuiScreen implements GuiYesNoCallback {
 		this.game_settings_1 = parGameSettings;
 	}
 
-	/**+
-	 * Adds the buttons (and other controls) to the screen in
-	 * question. Called when the GUI is displayed and when the
-	 * window resizes, the buttonList is cleared beforehand.
-	 */
 	public void initGui() {
 		int i = 0;
 		this.field_146442_a = I18n.format("options.title", new Object[0]);
@@ -157,10 +152,6 @@ public class GuiOptions extends GuiScreen implements GuiYesNoCallback {
 
 	}
 
-	/**+
-	 * Called by the controls from the buttonList when activated.
-	 * (Mouse pressed for buttons)
-	 */
 	protected void actionPerformed(GuiButton parGuiButton) {
 		if (parGuiButton.enabled) {
 			if (parGuiButton.id < 100 && parGuiButton instanceof GuiOptionButton) {
@@ -255,13 +246,13 @@ public class GuiOptions extends GuiScreen implements GuiYesNoCallback {
 		}
 	}
 
-	/**+
-	 * Draws the screen and all the components in it. Args : mouseX,
-	 * mouseY, renderPartialTicks
-	 */
 	public void drawScreen(int i, int j, float f) {
 		this.drawDefaultBackground();
-		this.drawCenteredString(this.fontRendererObj, this.field_146442_a, this.width / 2, 15, 16777215);
+		if (this.mc.theWorld == null) {
+			GuiTheme.drawPanel(this.width / 2 - 165, this.height / 6 - 20, this.width / 2 + 165,
+					this.height / 6 + 196);
+		}
+		GuiTheme.drawTitle(this, this.field_146442_a, this.width / 2, 15);
 
 		if (mc.theWorld == null && !EagRuntime.getConfiguration().isDemo()) {
 			GlStateManager.pushMatrix();
@@ -276,14 +267,15 @@ public class GuiOptions extends GuiScreen implements GuiYesNoCallback {
 				Mouse.showCursor(EnumCursorType.HAND);
 			}
 
-			drawString(mc.fontRendererObj, EnumChatFormatting.UNDERLINE + text, 5, 5, hover ? 0xFFEEEE22 : 0xFFCCCCCC);
+			drawString(mc.fontRendererObj, EnumChatFormatting.UNDERLINE + text, 5, 5,
+					hover ? 0xFFFFFFFF : GuiTheme.LIGHT);
 
 			GlStateManager.popMatrix();
 		}
 
 		if (mc.theWorld == null && EagRuntime.getConfiguration().isAllowBootMenu()) {
 			drawCenteredString(mc.fontRendererObj, I18n.format("options.pressDeleteText"), width / 2, height / 6 + 22,
-					11184810);
+					0xFF9A9A9A);
 		}
 
 		if (EagRuntime.getConfiguration().isEnableServerCookies() && mc.thePlayer == null) {
@@ -300,7 +292,7 @@ public class GuiOptions extends GuiScreen implements GuiYesNoCallback {
 			}
 
 			drawString(mc.fontRendererObj, EnumChatFormatting.UNDERLINE + text, (width - 1) * 4 / 3 - w - 5, 5,
-					hover ? 0xFFEEEE22 : 0xFFCCCCCC);
+					hover ? 0xFFFFFFFF : GuiTheme.LIGHT);
 
 			GlStateManager.popMatrix();
 		}

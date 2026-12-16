@@ -155,7 +155,7 @@ public abstract class MinecraftServer implements Runnable, ICommandSender, IThre
 
 	protected void loadAllWorlds(ISaveHandler isavehandler, String s1, WorldSettings worldsettings) {
 		this.setUserMessage("menu.loadingLevel");
-		this.worldServers = new WorldServer[3];
+		this.worldServers = new WorldServer[3 + hylex.ModDimensions.serverCount()]; // Hylex: custom dimensions
 		this.timeOfLastDimensionTick = new long[this.worldServers.length][100];
 		WorldInfo worldinfo = isavehandler.loadWorldInfo();
 		if (worldinfo == null) {
@@ -174,13 +174,17 @@ public abstract class MinecraftServer implements Runnable, ICommandSender, IThre
 		}
 
 		for (int j = 0; j < this.worldServers.length; ++j) {
-			byte b0 = 0;
+			int b0 = 0;
 			if (j == 1) {
 				b0 = -1;
 			}
 
 			if (j == 2) {
 				b0 = 1;
+			}
+
+			if (j >= 3) {
+				b0 = hylex.ModDimensions.idAt(j - 3); // Hylex: custom dimension
 			}
 
 			if (j == 0) {
@@ -514,6 +518,7 @@ public abstract class MinecraftServer implements Runnable, ICommandSender, IThre
 				}
 
 				worldserver.getEntityTracker().updateTrackedEntities();
+				hylex.ModDimensions.tick(worldserver); // Hylex: dimension tick hook
 			}
 
 			this.timeOfLastDimensionTick[j][this.tickCounter % 100] = EagRuntime.nanoTime() - i;
@@ -547,6 +552,12 @@ public abstract class MinecraftServer implements Runnable, ICommandSender, IThre
 	 * Gets the worldServer by the given dimension.
 	 */
 	public WorldServer worldServerForDimension(int dimension) {
+		if (dimension != -1 && dimension != 0 && dimension != 1) {
+			int hylexIndex = hylex.ModDimensions.serverIndex(dimension); // Hylex: custom dimensions
+			if (hylexIndex >= 0 && hylexIndex < this.worldServers.length) {
+				return this.worldServers[hylexIndex];
+			}
+		}
 		return dimension == -1 ? this.worldServers[1] : (dimension == 1 ? this.worldServers[2] : this.worldServers[0]);
 	}
 

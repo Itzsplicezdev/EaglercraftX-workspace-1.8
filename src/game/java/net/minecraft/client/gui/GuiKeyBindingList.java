@@ -68,9 +68,6 @@ public class GuiKeyBindingList extends GuiListExtended {
 		return this.listEntries.length;
 	}
 
-	/**+
-	 * Gets the IGuiListEntry object for the given index
-	 */
 	public GuiListExtended.IGuiListEntry getListEntry(int i) {
 		return this.listEntries[i];
 	}
@@ -79,9 +76,6 @@ public class GuiKeyBindingList extends GuiListExtended {
 		return super.getScrollBarX() + 15;
 	}
 
-	/**+
-	 * Gets the width of the list
-	 */
 	public int getListWidth() {
 		return super.getListWidth() + 32;
 	}
@@ -96,9 +90,12 @@ public class GuiKeyBindingList extends GuiListExtended {
 		}
 
 		public void drawEntry(int var1, int var2, int i, int var4, int j, int var6, int var7, boolean var8) {
-			GuiKeyBindingList.this.mc.fontRendererObj.drawString(this.labelText,
-					GuiKeyBindingList.this.mc.currentScreen.width / 2 - this.labelWidth / 2,
-					i + j - GuiKeyBindingList.this.mc.fontRendererObj.FONT_HEIGHT - 1, 16777215);
+			int cx = GuiKeyBindingList.this.mc.currentScreen.width / 2;
+			int ty = i + j - GuiKeyBindingList.this.mc.fontRendererObj.FONT_HEIGHT - 1;
+			GuiKeyBindingList.this.mc.fontRendererObj.drawStringWithShadow(this.labelText, cx - this.labelWidth / 2,
+					ty, 0xFFFFFFFF);
+			Gui.drawRect(cx - this.labelWidth / 2 - 16, ty + 4, cx - this.labelWidth / 2 - 6, ty + 5, 0x66FFFFFF);
+			Gui.drawRect(cx + this.labelWidth / 2 + 6, ty + 4, cx + this.labelWidth / 2 + 16, ty + 5, 0x66FFFFFF);
 		}
 
 		public boolean mousePressed(int var1, int var2, int var3, int var4, int var5, int var6) {
@@ -128,13 +125,13 @@ public class GuiKeyBindingList extends GuiListExtended {
 
 		public void drawEntry(int var1, int i, int j, int var4, int k, int l, int i1, boolean var8) {
 			boolean flag = GuiKeyBindingList.this.field_148191_k.buttonId == this.keybinding;
-			GuiKeyBindingList.this.mc.fontRendererObj.drawString(this.keyDesc,
+			GuiKeyBindingList.this.mc.fontRendererObj.drawStringWithShadow(this.keyDesc,
 					i + 90 - GuiKeyBindingList.this.maxListLabelWidth,
-					j + k / 2 - GuiKeyBindingList.this.mc.fontRendererObj.FONT_HEIGHT / 2, 16777215);
+					j + k / 2 - GuiKeyBindingList.this.mc.fontRendererObj.FONT_HEIGHT / 2, 0xFFDDDDDD);
 			this.btnReset.xPosition = i + 190;
 			this.btnReset.yPosition = j;
 			this.btnReset.enabled = this.keybinding.getKeyCode() != this.keybinding.getKeyCodeDefault();
-			this.btnReset.drawButton(GuiKeyBindingList.this.mc, l, i1);
+			GuiTheme.drawAny(this.btnReset, GuiKeyBindingList.this.mc, l, i1);
 			this.btnChangeKeyBinding.xPosition = i + 105;
 			this.btnChangeKeyBinding.yPosition = j;
 			this.btnChangeKeyBinding.displayString = GameSettings.getKeyDisplayString(this.keybinding.getKeyCode());
@@ -158,7 +155,7 @@ public class GuiKeyBindingList extends GuiListExtended {
 						+ this.btnChangeKeyBinding.displayString;
 			}
 
-			this.btnChangeKeyBinding.drawButton(GuiKeyBindingList.this.mc, l, i1);
+			GuiTheme.drawAny(this.btnChangeKeyBinding, GuiKeyBindingList.this.mc, l, i1);
 		}
 
 		public boolean mousePressed(int var1, int i, int j, int var4, int var5, int var6) {

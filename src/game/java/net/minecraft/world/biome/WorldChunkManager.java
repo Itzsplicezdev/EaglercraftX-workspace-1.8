@@ -1,7 +1,9 @@
 package net.minecraft.world.biome;
 
+import hylex.ModTerrain;
 import com.google.common.collect.Lists;
 import java.util.List;
+import hylex.ModBiomes;
 import net.lax1dude.eaglercraft.v1_8.EaglercraftRandom;
 import net.minecraft.crash.CrashReport;
 import net.minecraft.crash.CrashReportCategory;
@@ -68,7 +70,7 @@ public class WorldChunkManager {
 	 * Gets the list of valid biomes for the player to spawn in.
 	 */
 	public List<BiomeGenBase> getBiomesToSpawnIn() {
-		return this.biomesToSpawnIn;
+		return ModBiomes.spawnBiomes(this.biomesToSpawnIn); // Hylex: was missing, see ModBiomes.spawnBiomes
 	}
 
 	/**+
@@ -106,7 +108,8 @@ public class WorldChunkManager {
 
 		for (int i = 0; i < width * length; ++i) {
 			try {
-				float f = (float) BiomeGenBase.getBiomeFromBiomeList(aint[i], BiomeGenBase.field_180279_ad)
+				float f = (float) ModBiomes
+						.resolve(BiomeGenBase.getBiomeFromBiomeList(aint[i], BiomeGenBase.field_180279_ad))
 						.getIntRainfall() / 65536.0F;
 				if (f > 1.0F) {
 					f = 1.0F;
@@ -150,7 +153,8 @@ public class WorldChunkManager {
 
 		try {
 			for (int i = 0; i < width * height; ++i) {
-				biomes[i] = BiomeGenBase.getBiomeFromBiomeList(aint[i], BiomeGenBase.field_180279_ad);
+				biomes[i] = ModBiomes
+						.resolve(BiomeGenBase.getBiomeFromBiomeList(aint[i], BiomeGenBase.field_180279_ad));
 			}
 
 			return biomes;
@@ -195,7 +199,8 @@ public class WorldChunkManager {
 			int[] aint = this.biomeIndexLayer.getInts(x, z, width, length);
 
 			for (int i = 0; i < width * length; ++i) {
-				listToReuse[i] = BiomeGenBase.getBiomeFromBiomeList(aint[i], BiomeGenBase.field_180279_ad);
+				listToReuse[i] = ModBiomes
+						.resolve(BiomeGenBase.getBiomeFromBiomeList(aint[i], BiomeGenBase.field_180279_ad));
 			}
 
 			return listToReuse;
@@ -217,7 +222,7 @@ public class WorldChunkManager {
 
 		try {
 			for (int k1 = 0; k1 < i1 * j1; ++k1) {
-				BiomeGenBase biomegenbase = BiomeGenBase.getBiome(aint[k1]);
+				BiomeGenBase biomegenbase = ModBiomes.resolve(BiomeGenBase.getBiome(aint[k1]));
 				if (!parList.contains(biomegenbase)) {
 					return false;
 				}
@@ -237,6 +242,10 @@ public class WorldChunkManager {
 	}
 
 	public BlockPos findBiomePosition(int x, int z, int range, List<BiomeGenBase> biomes, EaglercraftRandom random) {
+		// Hylex: the world-spawn search (0, 0, 256) goes straight to the sky biome's home island
+		if (x == 0 && z == 0 && range == 256 && ModTerrain.hasHome(this.getBiomeGenerator(new BlockPos(0, 0, 0)))) {
+			return new BlockPos(0, 0, 0);
+		}
 		IntCache.resetIntCache();
 		int i = x - range >> 2;
 		int j = z - range >> 2;
@@ -251,7 +260,7 @@ public class WorldChunkManager {
 		for (int l1 = 0; l1 < i1 * j1; ++l1) {
 			int i2 = i + l1 % i1 << 2;
 			int j2 = j + l1 / i1 << 2;
-			BiomeGenBase biomegenbase = BiomeGenBase.getBiome(aint[l1]);
+			BiomeGenBase biomegenbase = ModBiomes.resolve(BiomeGenBase.getBiome(aint[l1]));
 			if (biomes.contains(biomegenbase) && (blockpos == null || random.nextInt(k1 + 1) == 0)) {
 				blockpos = new BlockPos(i2, 0, j2);
 				++k1;

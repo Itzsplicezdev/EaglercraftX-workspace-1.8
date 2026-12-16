@@ -5,7 +5,6 @@ import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.resources.ResourcePackListEntry;
-import net.minecraft.util.EnumChatFormatting;
 
 /**+
  * This portion of EaglercraftX contains deobfuscated Minecraft 1.8 source code.
@@ -39,13 +38,13 @@ public abstract class GuiResourcePackList extends GuiListExtended {
 		this.setHasListHeader(true, (int) ((float) mcIn.fontRendererObj.FONT_HEIGHT * 1.5F));
 	}
 
-	/**+
-	 * Handles drawing a list's header row.
-	 */
 	protected void drawListHeader(int i, int j, Tessellator var3) {
-		String s = EnumChatFormatting.UNDERLINE + "" + EnumChatFormatting.BOLD + this.getListHeader();
-		this.mc.fontRendererObj.drawString(s, i + this.width / 2 - this.mc.fontRendererObj.getStringWidth(s) / 2,
-				Math.min(this.top + 3, j), 16777215);
+		String s = this.getListHeader();
+		int sw = this.mc.fontRendererObj.getStringWidth(s);
+		int hx = i + this.width / 2 - sw / 2;
+		int hy = Math.min(this.top + 3, j);
+		this.mc.fontRendererObj.drawStringWithShadow(s, hx, hy, 0xFFFFFFFF);
+		Gui.drawRect(hx, hy + 10, hx + sw, hy + 11, 0x66FFFFFF);
 	}
 
 	protected abstract String getListHeader();
@@ -58,16 +57,10 @@ public abstract class GuiResourcePackList extends GuiListExtended {
 		return this.getList().size();
 	}
 
-	/**+
-	 * Gets the IGuiListEntry object for the given index
-	 */
 	public ResourcePackListEntry getListEntry(int i) {
 		return (ResourcePackListEntry) this.getList().get(i);
 	}
 
-	/**+
-	 * Gets the width of the list
-	 */
 	public int getListWidth() {
 		return this.width;
 	}

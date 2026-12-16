@@ -352,6 +352,9 @@ public class RenderItem implements IResourceManagerReloadListener {
 				ModelResourceLocation modelresourcelocation = null;
 				if (item == Items.fishing_rod && entityplayer.fishEntity != null) {
 					modelresourcelocation = new ModelResourceLocation("fishing_rod_cast", "inventory");
+				} else if (item instanceof hylex.ModBow && entityplayer.getItemInUse() != null) {
+					modelresourcelocation = ((hylex.ModBow) item)
+							.getPullingModel(stack.getMaxItemUseDuration() - entityplayer.getItemInUseCount());
 				} else if (item == Items.bow && entityplayer.getItemInUse() != null) {
 					int i = stack.getMaxItemUseDuration() - entityplayer.getItemInUseCount();
 					if (i >= 18) {
@@ -1103,6 +1106,10 @@ public class RenderItem implements IResourceManagerReloadListener {
 		this.registerBlock(Blocks.red_mushroom_block, BlockHugeMushroom.EnumType.ALL_INSIDE.getMetadata(),
 				"red_mushroom_block");
 		this.registerBlock(Blocks.dragon_egg, "dragon_egg");
+
+		// Hylex: model registration for items declared by the jars in hylex/mods
+		// (generated, see hylex-tools/GenerateMods.java)
+		hylex.GeneratedItems.registerModels(this);
 	}
 
 	public void onResourceManagerReload(IResourceManager var1) {

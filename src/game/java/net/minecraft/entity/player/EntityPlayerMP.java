@@ -22,6 +22,7 @@ import net.minecraft.block.BlockWall;
 import net.minecraft.block.material.Material;
 import net.minecraft.crash.CrashReport;
 import net.minecraft.crash.CrashReportCategory;
+import hylex.ModEvents;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityList;
 import net.minecraft.entity.EntityLivingBase;
@@ -277,6 +278,7 @@ public class EntityPlayerMP extends EntityPlayer implements ICrafting {
 	 * Called to update the entity's position/logic.
 	 */
 	public void onUpdate() {
+		ModEvents.tick(this); // Hylex: biome / structure enter-leave, rules, equip checks
 		this.theItemInWorldManager.updateBlockRemoving();
 		--this.respawnInvulnerabilityTicks;
 		if (this.hurtResistantTime > 0) {
@@ -454,6 +456,7 @@ public class EntityPlayerMP extends EntityPlayer implements ICrafting {
 	 * Called when the mob's health reaches 0.
 	 */
 	public void onDeath(DamageSource cause) {
+		ModEvents.playerDied(this, cause); // Hylex
 		if (this.worldObj.getGameRules().getBoolean("showDeathMessages")) {
 			Team team = this.getTeam();
 			if (team != null && team.getDeathMessageVisibility() != Team.EnumVisible.ALWAYS) {
@@ -493,6 +496,14 @@ public class EntityPlayerMP extends EntityPlayer implements ICrafting {
 		this.triggerAchievement(StatList.deathsStat);
 		this.func_175145_a(StatList.timeSinceDeathStat);
 		this.getCombatTracker().reset();
+	}
+
+	/**+
+	 * Hylex: called when this player kills another entity (melee, arrows...).
+	 */
+	public void onKillEntity(EntityLivingBase victim) {
+		super.onKillEntity(victim);
+		ModEvents.entityKilled(this, victim);
 	}
 
 	/**+
@@ -543,6 +554,7 @@ public class EntityPlayerMP extends EntityPlayer implements ICrafting {
 	 * number to teleport to
 	 */
 	public void travelToDimension(int dimensionId) {
+		ModEvents.dimensionChange(this, this.dimension, dimensionId); // Hylex
 		if (this.dimension == 1 && dimensionId == 1) {
 			this.triggerAchievement(AchievementList.theEnd2);
 			this.worldObj.removeEntity(this);

@@ -78,11 +78,6 @@ public class GuiSelectWorld extends GuiScreen implements GuiYesNoCallback {
 		this.field_146639_s = new ArrayList();
 	}
 
-	/**+
-	 * Adds the buttons (and other controls) to the screen in
-	 * question. Called when the GUI is displayed and when the
-	 * window resizes, the buttonList is cleared beforehand.
-	 */
 	public void initGui() {
 		this.ramdiskMode = SingleplayerServerController.isIssueDetected(IPCPacket1CIssueDetected.ISSUE_RAMDISK_MODE);
 		this.field_146628_f = I18n.format("selectWorld.title", new Object[0]);
@@ -116,9 +111,6 @@ public class GuiSelectWorld extends GuiScreen implements GuiYesNoCallback {
 		}
 	}
 
-	/**+
-	 * Handles mouse input.
-	 */
 	public void handleMouseInput() throws IOException {
 		super.handleMouseInput();
 		this.field_146638_t.handleMouseInput();
@@ -168,10 +160,6 @@ public class GuiSelectWorld extends GuiScreen implements GuiYesNoCallback {
 		this.recreateButton.enabled = false;
 	}
 
-	/**+
-	 * Called by the controls from the buttonList when activated.
-	 * (Mouse pressed for buttons)
-	 */
 	protected void actionPerformed(GuiButton parGuiButton) {
 		if (parGuiButton.enabled) {
 			if (parGuiButton.id == 2) {
@@ -184,15 +172,15 @@ public class GuiSelectWorld extends GuiScreen implements GuiYesNoCallback {
 			} else if (parGuiButton.id == 1) {
 				this.func_146615_e(this.field_146640_r);
 			} else if (parGuiButton.id == 3) {
-				hasRequestedWorlds = false; // force refresh
+				hasRequestedWorlds = false;
 				this.mc.displayGuiScreen(new GuiScreenCreateWorldSelection(this));
 			} else if (parGuiButton.id == 6) {
-				hasRequestedWorlds = false; // force refresh
+				hasRequestedWorlds = false;
 				this.mc.displayGuiScreen(new GuiRenameWorld(this, this.func_146621_a(this.field_146640_r)));
 			} else if (parGuiButton.id == 0) {
 				this.mc.displayGuiScreen(this.parentScreen);
 			} else if (parGuiButton.id == 7) {
-				hasRequestedWorlds = false; // force refresh
+				hasRequestedWorlds = false;
 				this.mc.displayGuiScreen(
 						new GuiScreenBackupWorldSelection(this, this.func_146621_a(this.field_146640_r),
 								((SaveFormatComparator) field_146639_s.get(this.field_146640_r)).levelDat));
@@ -228,7 +216,7 @@ public class GuiSelectWorld extends GuiScreen implements GuiYesNoCallback {
 		if (this.field_146643_x) {
 			this.field_146643_x = false;
 			if (flag) {
-				hasRequestedWorlds = false; // force refresh
+				hasRequestedWorlds = false;
 				ISaveFormat isaveformat = this.mc.getSaveLoader();
 				isaveformat.deleteWorldDirectory(this.func_146621_a(i));
 				this.mc.displayGuiScreen(new GuiScreenIntegratedServerBusy(this, "singleplayer.busy.deleting",
@@ -240,17 +228,15 @@ public class GuiSelectWorld extends GuiScreen implements GuiYesNoCallback {
 
 	}
 
-	/**+
-	 * Draws the screen and all the components in it. Args : mouseX,
-	 * mouseY, renderPartialTicks
-	 */
 	public void drawScreen(int i, int j, float f) {
 		this.field_146638_t.drawScreen(i, j, f);
-		this.drawCenteredString(this.fontRendererObj, this.field_146628_f, this.width / 2, 20, 16777215);
+		drawRect(0, 31, this.width, 32, 0x55FFFFFF);
+		drawRect(0, this.height - 64, this.width, this.height - 63, 0x55FFFFFF);
+		GuiTheme.drawTitle(this, this.field_146628_f, this.width / 2, 14);
 
 		if (ramdiskMode) {
 			this.drawCenteredString(this.fontRendererObj, I18n.format("selectWorld.ramdiskWarning"), this.width / 2,
-					height - 68, 11184810);
+					height - 68, GuiTheme.MUTED);
 		}
 
 		GlStateManager.pushMatrix();
@@ -263,7 +249,8 @@ public class GuiSelectWorld extends GuiScreen implements GuiYesNoCallback {
 			Mouse.showCursor(EnumCursorType.HAND);
 		}
 
-		drawString(mc.fontRendererObj, EnumChatFormatting.UNDERLINE + text, 5, 5, hover ? 0xFFEEEE22 : 0xFFCCCCCC);
+		drawString(mc.fontRendererObj, EnumChatFormatting.UNDERLINE + text, 5, 5,
+				hover ? 0xFFFFFFFF : GuiTheme.LIGHT);
 
 		GlStateManager.popMatrix();
 
@@ -359,8 +346,8 @@ public class GuiSelectWorld extends GuiScreen implements GuiYesNoCallback {
 			}
 
 			GuiSelectWorld.this.drawString(GuiSelectWorld.this.fontRendererObj, s, j + 2, k + 1, 16777215);
-			GuiSelectWorld.this.drawString(GuiSelectWorld.this.fontRendererObj, s1, j + 2, k + 12, 8421504);
-			GuiSelectWorld.this.drawString(GuiSelectWorld.this.fontRendererObj, s2, j + 2, k + 12 + 10, 8421504);
+			GuiSelectWorld.this.drawString(GuiSelectWorld.this.fontRendererObj, s1, j + 2, k + 12, 0xFF9A9A9A);
+			GuiSelectWorld.this.drawString(GuiSelectWorld.this.fontRendererObj, s2, j + 2, k + 12 + 10, 0xFF9A9A9A);
 		}
 	}
 }

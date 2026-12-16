@@ -46,11 +46,6 @@ public class GuiLanguage extends GuiScreen {
 		this.languageManager = manager;
 	}
 
-	/**+
-	 * Adds the buttons (and other controls) to the screen in
-	 * question. Called when the GUI is displayed and when the
-	 * window resizes, the buttonList is cleared beforehand.
-	 */
 	public void initGui() {
 		this.buttonList.add(this.forceUnicodeFontBtn = new GuiOptionButton(100, this.width / 2 - 155, this.height - 38,
 				GameSettings.Options.FORCE_UNICODE_FONT,
@@ -61,9 +56,6 @@ public class GuiLanguage extends GuiScreen {
 		this.list.registerScrollButtons(7, 8);
 	}
 
-	/**+
-	 * Handles mouse input.
-	 */
 	public void handleMouseInput() throws IOException {
 		super.handleMouseInput();
 		this.list.handleMouseInput();
@@ -74,10 +66,6 @@ public class GuiLanguage extends GuiScreen {
 		this.list.handleTouchInput();
 	}
 
-	/**+
-	 * Called by the controls from the buttonList when activated.
-	 * (Mouse pressed for buttons)
-	 */
 	protected void actionPerformed(GuiButton parGuiButton) {
 		if (parGuiButton.enabled) {
 			switch (parGuiButton.id) {
@@ -104,16 +92,13 @@ public class GuiLanguage extends GuiScreen {
 		}
 	}
 
-	/**+
-	 * Draws the screen and all the components in it. Args : mouseX,
-	 * mouseY, renderPartialTicks
-	 */
 	public void drawScreen(int i, int j, float f) {
 		this.list.drawScreen(i, j, f);
-		this.drawCenteredString(this.fontRendererObj, I18n.format("options.language", new Object[0]), this.width / 2,
-				16, 16777215);
+		drawRect(0, 31, this.width, 32, 0x55FFFFFF);
+		drawRect(0, this.height - 61, this.width, this.height - 60, 0x55FFFFFF);
+		GuiTheme.drawTitle(this, I18n.format("options.language", new Object[0]), this.width / 2, 14);
 		this.drawCenteredString(this.fontRendererObj, "(" + I18n.format("options.languageWarning", new Object[0]) + ")",
-				this.width / 2, this.height - 56, 8421504);
+				this.width / 2, this.height - 56, GuiTheme.MUTED);
 		super.drawScreen(i, j, f);
 	}
 

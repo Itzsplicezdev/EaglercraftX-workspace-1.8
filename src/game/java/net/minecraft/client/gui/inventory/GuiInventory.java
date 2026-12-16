@@ -1,5 +1,8 @@
 package net.minecraft.client.gui.inventory;
 
+import java.util.List;
+
+import net.lax1dude.eaglercraft.v1_8.Mouse;
 import net.lax1dude.eaglercraft.v1_8.opengl.GlStateManager;
 import net.lax1dude.eaglercraft.v1_8.opengl.OpenGlHelper;
 import net.minecraft.client.Minecraft;
@@ -36,6 +39,7 @@ import net.minecraft.entity.player.EntityPlayer;
 public class GuiInventory extends InventoryEffectRenderer {
 	private float oldMouseX;
 	private float oldMouseY;
+	private final RecipeBookPanel book = RecipeBookPanel.crafting(2, 9, 44); // 2x2 grid, slots 1-4; inventory 9-44
 
 	public GuiInventory(EntityPlayer parEntityPlayer) {
 		super(parEntityPlayer.inventoryContainer);
@@ -51,6 +55,12 @@ public class GuiInventory extends InventoryEffectRenderer {
 		}
 
 		this.updateActivePotionEffects();
+		this.book.tick();
+	}
+
+	public void onGuiClosed() {
+		super.onGuiClosed();
+		this.book.close();
 	}
 
 	/**+
@@ -64,6 +74,7 @@ public class GuiInventory extends InventoryEffectRenderer {
 			this.mc.displayGuiScreen(new GuiContainerCreative(this.mc.thePlayer));
 		} else {
 			super.initGui();
+			this.book.init(this.mc, this.inventorySlots);
 		}
 
 	}
@@ -84,6 +95,45 @@ public class GuiInventory extends InventoryEffectRenderer {
 		super.drawScreen(i, j, f);
 		this.oldMouseX = (float) i;
 		this.oldMouseY = (float) j;
+
+		// recipe book: left of the inventory, or on the right when potion effects use the left side / there is no room
+		int bx = this.guiLeft - RecipeBookPanel.WIDTH - 5;
+		if (bx < 2 || !this.mc.thePlayer.getActivePotionEffects().isEmpty()) {
+			bx = this.guiLeft + this.xSize + 5;
+		}
+		if (bx + RecipeBookPanel.WIDTH > this.width) {
+			bx = this.width - RecipeBookPanel.WIDTH;
+		}
+		this.book.setPosition(bx, this.guiTop);
+		this.book.draw(i, j);
+		List<String> tip = this.book.getTooltip();
+		if (tip != null) {
+			this.drawHoveringText(tip, i, j);
+		}
+	}
+
+	public void handleMouseInput() {
+		try {
+			super.handleMouseInput();
+		} catch (RuntimeException e) {
+			throw e;
+		} catch (Exception e) {
+		}
+		this.book.mouseWheel(Mouse.getEventDWheel());
+	}
+
+	protected void mouseClicked(int mouseX, int mouseY, int mouseButton) {
+		if (this.book.mouseClicked(mouseX, mouseY, mouseButton)) {
+			return;
+		}
+		super.mouseClicked(mouseX, mouseY, mouseButton);
+	}
+
+	protected void keyTyped(char typedChar, int keyCode) {
+		if (this.book.keyTyped(typedChar, keyCode)) {
+			return;
+		}
+		super.keyTyped(typedChar, keyCode);
 	}
 
 	/**+

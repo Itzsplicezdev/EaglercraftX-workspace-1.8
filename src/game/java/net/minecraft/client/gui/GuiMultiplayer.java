@@ -83,11 +83,6 @@ public class GuiMultiplayer extends GuiScreen implements GuiYesNoCallback {
 		}
 	}
 
-	/**+
-	 * Adds the buttons (and other controls) to the screen in
-	 * question. Called when the GUI is displayed and when the
-	 * window resizes, the buttonList is cleared beforehand.
-	 */
 	public void initGui() {
 		Keyboard.enableRepeatEvents(true);
 		this.buttonList.clear();
@@ -109,9 +104,6 @@ public class GuiMultiplayer extends GuiScreen implements GuiYesNoCallback {
 		this.createButtons();
 	}
 
-	/**+
-	 * Handles mouse input.
-	 */
 	public void handleMouseInput() throws IOException {
 		super.handleMouseInput();
 		this.serverListSelector.handleMouseInput();
@@ -140,9 +132,6 @@ public class GuiMultiplayer extends GuiScreen implements GuiYesNoCallback {
 		this.selectServer(this.serverListSelector.func_148193_k());
 	}
 
-	/**+
-	 * Called from the main game loop to update the screen.
-	 */
 	public void updateScreen() {
 		super.updateScreen();
 		this.savedServerList.updateServerPing();
@@ -152,18 +141,10 @@ public class GuiMultiplayer extends GuiScreen implements GuiYesNoCallback {
 		++ticksOpened;
 	}
 
-	/**+
-	 * Called when the screen is unloaded. Used to disable keyboard
-	 * repeat events
-	 */
 	public void onGuiClosed() {
 		Keyboard.enableRepeatEvents(false);
 	}
 
-	/**+
-	 * Called by the controls from the buttonList when activated.
-	 * (Mouse pressed for buttons)
-	 */
 	protected void actionPerformed(GuiButton parGuiButton) {
 		if (parGuiButton.enabled) {
 			GuiListExtended.IGuiListEntry guilistextended$iguilistentry = this.serverListSelector.func_148193_k() < 0
@@ -280,12 +261,6 @@ public class GuiMultiplayer extends GuiScreen implements GuiYesNoCallback {
 		this.directConnect = false;
 	}
 
-	/**+
-	 * Fired when a key is typed (except F11 which toggles full
-	 * screen). This is the equivalent of
-	 * KeyListener.keyTyped(KeyEvent e). Args : character (character
-	 * on the key), keyCode (lwjgl Keyboard key code)
-	 */
 	protected void keyTyped(char parChar1, int parInt1) {
 		int i = this.serverListSelector.func_148193_k();
 		GuiListExtended.IGuiListEntry guilistextended$iguilistentry = i < 0 ? null
@@ -334,16 +309,13 @@ public class GuiMultiplayer extends GuiScreen implements GuiYesNoCallback {
 		}
 	}
 
-	/**+
-	 * Draws the screen and all the components in it. Args : mouseX,
-	 * mouseY, renderPartialTicks
-	 */
 	public void drawScreen(int i, int j, float f) {
 		this.hoveringText = null;
 		this.drawDefaultBackground();
 		this.serverListSelector.drawScreen(i, j, f);
-		this.drawCenteredString(this.fontRendererObj, I18n.format("multiplayer.title", new Object[0]), this.width / 2,
-				20, 16777215);
+		drawRect(0, 31, this.width, 32, 0x55FFFFFF);
+		drawRect(0, this.height - 64, this.width, this.height - 63, 0x55FFFFFF);
+		GuiTheme.drawTitle(this, I18n.format("multiplayer.title", new Object[0]), this.width / 2, 14);
 		super.drawScreen(i, j, f);
 		relaysButton.drawScreen(i, j);
 		drawPluginDownloadLink(i, j);
@@ -366,7 +338,7 @@ public class GuiMultiplayer extends GuiScreen implements GuiYesNoCallback {
 		}
 
 		drawString(mc.fontRendererObj, EnumChatFormatting.UNDERLINE + text, (width - 1) * 4 / 3 - w - 5, 5,
-				hover ? 0xFFEEEE22 : 0xFFCCCCCC);
+				hover ? 0xFFFFFFFF : GuiTheme.LIGHT);
 
 		GlStateManager.popMatrix();
 	}
@@ -420,10 +392,6 @@ public class GuiMultiplayer extends GuiScreen implements GuiYesNoCallback {
 		this.hoveringText = parString1;
 	}
 
-	/**+
-	 * Called when the mouse is clicked. Args : mouseX, mouseY,
-	 * clickedButton
-	 */
 	protected void mouseClicked(int parInt1, int parInt2, int parInt3) {
 		relaysButton.mouseClicked(parInt1, parInt2, parInt3);
 		super.mouseClicked(parInt1, parInt2, parInt3);
@@ -437,10 +405,6 @@ public class GuiMultiplayer extends GuiScreen implements GuiYesNoCallback {
 		}
 	}
 
-	/**+
-	 * Called when a mouse button is released. Args : mouseX,
-	 * mouseY, releaseButton
-	 */
 	protected void mouseReleased(int i, int j, int k) {
 		super.mouseReleased(i, j, k);
 		this.serverListSelector.mouseReleased(i, j, k);

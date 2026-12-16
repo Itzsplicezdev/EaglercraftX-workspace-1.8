@@ -37,9 +37,6 @@ public class GuiListButton extends GuiButton {
 		this.guiResponder = responder;
 	}
 
-	/**+
-	 * Builds the localized display string for this GuiListButton
-	 */
 	private String buildDisplayString() {
 		return I18n.format(this.localizationStr, new Object[0]) + ": "
 				+ (this.field_175216_o ? I18n.format("gui.yes", new Object[0]) : I18n.format("gui.no", new Object[0]));
@@ -51,10 +48,6 @@ public class GuiListButton extends GuiButton {
 		this.guiResponder.func_175321_a(this.id, parFlag);
 	}
 
-	/**+
-	 * Returns true if the mouse has been pressed on this control.
-	 * Equivalent of MouseListener.mousePressed(MouseEvent e).
-	 */
 	public boolean mousePressed(Minecraft minecraft, int i, int j) {
 		if (super.mousePressed(minecraft, i, j)) {
 			this.field_175216_o = !this.field_175216_o;

@@ -1669,11 +1669,13 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 		Entity entity = this.mc.getRenderViewEntity();
 		float f = 0.25F + 0.75F * (float) this.mc.gameSettings.renderDistanceChunks / 32.0F;
 		f = 1.0F - (float) Math.pow((double) f, 0.25D);
-		Vec3 vec3 = worldclient.getSkyColor(this.mc.getRenderViewEntity(), partialTicks);
+		Vec3 vec3 = hylex.ModDimensions.skyColor(worldclient, entity,
+				partialTicks, worldclient.getSkyColor(this.mc.getRenderViewEntity(), partialTicks)); // Hylex: dimension / biome sky
 		float f1 = (float) vec3.xCoord;
 		float f2 = (float) vec3.yCoord;
 		float f3 = (float) vec3.zCoord;
-		Vec3 vec31 = worldclient.getFogColor(partialTicks);
+		Vec3 vec31 = hylex.ModDimensions.fogColor(worldclient, entity, partialTicks,
+				worldclient.getFogColor(partialTicks)); // Hylex: dimension / biome fog
 		this.fogColorRed = (float) vec31.xCoord;
 		this.fogColorGreen = (float) vec31.yCoord;
 		this.fogColorBlue = (float) vec31.zCoord;

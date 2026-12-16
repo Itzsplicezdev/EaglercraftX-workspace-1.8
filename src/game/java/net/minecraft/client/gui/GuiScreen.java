@@ -82,13 +82,7 @@ public abstract class GuiScreen extends Gui implements GuiYesNoCallback {
 	protected RenderItem itemRender;
 	public int width;
 	public int height;
-	/**+
-	 * A list of all the buttons in this container.
-	 */
 	protected List<GuiButton> buttonList = Lists.newArrayList();
-	/**+
-	 * A list of all the labels in this container.
-	 */
 	protected List<GuiLabel> labelList = Lists.newArrayList();
 	public boolean allowUserInput;
 	protected FontRenderer fontRendererObj;
@@ -103,13 +97,9 @@ public abstract class GuiScreen extends Gui implements GuiYesNoCallback {
 	protected int touchModeCursorPosY = -1;
 	private long lastTouchEvent;
 
-	/**+
-	 * Draws the screen and all the components in it. Args : mouseX,
-	 * mouseY, renderPartialTicks
-	 */
 	public void drawScreen(int i, int j, float var3) {
 		for (int k = 0, l = this.buttonList.size(); k < l; ++k) {
-			((GuiButton) this.buttonList.get(k)).drawButton(this.mc, i, j);
+			GuiTheme.drawAny((GuiButton) this.buttonList.get(k), this.mc, i, j);
 		}
 
 		for (int l = 0, m = this.labelList.size(); l < m; ++l) {
@@ -146,6 +136,10 @@ public abstract class GuiScreen extends Gui implements GuiYesNoCallback {
 				GlStateManager.disableBlend();
 		}
 
+		if (this.mc.theWorld == null) {
+			GuiTheme.drawFade(this);
+		}
+
 	}
 
 	protected int getCloseKey() {
@@ -156,12 +150,6 @@ public abstract class GuiScreen extends Gui implements GuiYesNoCallback {
 		}
 	}
 
-	/**+
-	 * Fired when a key is typed (except F11 which toggles full
-	 * screen). This is the equivalent of
-	 * KeyListener.keyTyped(KeyEvent e). Args : character (character
-	 * on the key), keyCode (lwjgl Keyboard key code)
-	 */
 	protected void keyTyped(char parChar1, int parInt1) {
 		if (!canCloseGui())
 			return;
@@ -177,16 +165,10 @@ public abstract class GuiScreen extends Gui implements GuiYesNoCallback {
 		}
 	}
 
-	/**+
-	 * Returns a string stored in the system clipboard.
-	 */
 	public static String getClipboardString() {
 		return EagRuntime.getClipboard();
 	}
 
-	/**+
-	 * Stores the given string in the system clipboard
-	 */
 	public static void setClipboardString(String copyText) {
 		if (!StringUtils.isEmpty(copyText)) {
 			EagRuntime.setClipboard(copyText);
@@ -211,19 +193,10 @@ public abstract class GuiScreen extends Gui implements GuiYesNoCallback {
 		this.drawHoveringText0(list, i, j, eagler);
 	}
 
-	/**+
-	 * Draws the text when mouse is over creative inventory tab.
-	 * Params: current creative tab to be checked, current mouse x
-	 * position, current mouse y position.
-	 */
 	protected void drawCreativeTabHoveringText(String s, int i, int j) {
 		this.drawHoveringText(Arrays.asList(new String[] { s }), i, j);
 	}
 
-	/**+
-	 * Draws a List of strings as a tooltip. Every entry is drawn on
-	 * a seperate line.
-	 */
 	protected void drawHoveringText(List<String> list, int i, int j) {
 		drawHoveringText0(list, i, j, false);
 	}
@@ -301,9 +274,6 @@ public abstract class GuiScreen extends Gui implements GuiYesNoCallback {
 		}
 	}
 
-	/**+
-	 * Draws the hover event specified by the given chat component
-	 */
 	public void handleComponentHover(IChatComponent parIChatComponent, int parInt1, int parInt2) {
 		if (parIChatComponent != null && parIChatComponent.getChatStyle().getChatHoverEvent() != null) {
 			HoverEvent hoverevent = parIChatComponent.getChatStyle().getChatHoverEvent();
@@ -378,16 +348,9 @@ public abstract class GuiScreen extends Gui implements GuiYesNoCallback {
 		}
 	}
 
-	/**+
-	 * Sets the text of the chat
-	 */
 	protected void setText(String var1, boolean var2) {
 	}
 
-	/**+
-	 * Executes the click event specified by the given chat
-	 * component
-	 */
 	public boolean handleComponentClick(IChatComponent parIChatComponent) {
 		if (parIChatComponent == null) {
 			return false;
@@ -411,18 +374,12 @@ public abstract class GuiScreen extends Gui implements GuiYesNoCallback {
 						this.openWebLink(uri);
 					}
 				} else if (clickevent.getAction() == ClickEvent.Action.OPEN_FILE) {
-					// rip
+					;
 				} else if (clickevent.getAction() == ClickEvent.Action.SUGGEST_COMMAND) {
 					this.setText(clickevent.getValue(), true);
 				} else if (clickevent.getAction() == ClickEvent.Action.RUN_COMMAND) {
 					this.sendChatMessage(clickevent.getValue(), false);
 				} else if (clickevent.getAction() == ClickEvent.Action.TWITCH_USER_INFO) {
-					/*
-					 * ChatUserInfo chatuserinfo =
-					 * this.mc.getTwitchStream().func_152926_a(clickevent.getValue()); if
-					 * (chatuserinfo != null) { this.mc.displayGuiScreen(new
-					 * GuiTwitchUserMode(this.mc.getTwitchStream(), chatuserinfo)); } else { }
-					 */
 					LOGGER.error("Tried to handle twitch user but couldn\'t find them!");
 				} else if (clickevent.getAction() == ClickEvent.Action.EAGLER_PLUGIN_DOWNLOAD) {
 					if (EaglerXBungeeVersion.pluginFileEPK.equals(clickevent.getValue())) {
@@ -476,10 +433,6 @@ public abstract class GuiScreen extends Gui implements GuiYesNoCallback {
 		}
 	}
 
-	/**+
-	 * Called when the mouse is clicked. Args : mouseX, mouseY,
-	 * clickedButton
-	 */
 	protected void mouseClicked(int parInt1, int parInt2, int parInt3) {
 		boolean touchMode = PointerInputAbstraction.isTouchMode();
 		if (parInt3 == 0 || parInt3 == 12345) {
@@ -497,10 +450,6 @@ public abstract class GuiScreen extends Gui implements GuiYesNoCallback {
 
 	}
 
-	/**+
-	 * Called when a mouse button is released. Args : mouseX,
-	 * mouseY, releaseButton
-	 */
 	protected void mouseReleased(int i, int j, int k) {
 		if (this.selectedButton != null && (k == 0 || k == 12345)
 				&& (!PointerInputAbstraction.isTouchMode() || (k == 12345) == selectedButton.isSliderTouchEvents())) {
@@ -510,25 +459,12 @@ public abstract class GuiScreen extends Gui implements GuiYesNoCallback {
 
 	}
 
-	/**+
-	 * Called when a mouse button is pressed and the mouse is moved
-	 * around. Parameters are : mouseX, mouseY, lastButtonClicked &
-	 * timeSinceMouseClick.
-	 */
 	protected void mouseClickMove(int var1, int var2, int var3, long var4) {
 	}
 
-	/**+
-	 * Called by the controls from the buttonList when activated.
-	 * (Mouse pressed for buttons)
-	 */
 	protected void actionPerformed(GuiButton parGuiButton) {
 	}
 
-	/**+
-	 * Causes the screen to lay out its subcomponents again. This is
-	 * the equivalent of the Java call Container.validate()
-	 */
 	public void setWorldAndResolution(Minecraft mc, int width, int height) {
 		this.mc = mc;
 		this.itemRender = mc.getRenderItem();
@@ -539,17 +475,9 @@ public abstract class GuiScreen extends Gui implements GuiYesNoCallback {
 		this.initGui();
 	}
 
-	/**+
-	 * Adds the buttons (and other controls) to the screen in
-	 * question. Called when the GUI is displayed and when the
-	 * window resizes, the buttonList is cleared beforehand.
-	 */
 	public void initGui() {
 	}
 
-	/**+
-	 * Delegates mouse and keyboard input.
-	 */
 	public void handleInput() throws IOException {
 		boolean noTouch = true;
 		while (Touch.next()) {
@@ -576,9 +504,6 @@ public abstract class GuiScreen extends Gui implements GuiYesNoCallback {
 
 	public final IntObjectMap<int[]> touchStarts = new IntObjectHashMap<>();
 
-	/**
-	 * Handles touch input.
-	 */
 	public void handleTouchInput() throws IOException {
 		EnumTouchEvent et = Touch.getEventType();
 		if (et == EnumTouchEvent.TOUCHSTART) {
@@ -659,9 +584,6 @@ public abstract class GuiScreen extends Gui implements GuiYesNoCallback {
 		return ret != null && ret[2] == 1;
 	}
 
-	/**+
-	 * Handles mouse input.
-	 */
 	public void handleMouseInput() throws IOException {
 		float f = getEaglerScale();
 		int i = applyEaglerScale(f, Mouse.getEventX() * this.width / this.mc.displayWidth, this.width);
@@ -691,9 +613,6 @@ public abstract class GuiScreen extends Gui implements GuiYesNoCallback {
 
 	}
 
-	/**+
-	 * Handles keyboard input.
-	 */
 	public void handleKeyboardInput() throws IOException {
 		if (Keyboard.getEventKeyState()) {
 			this.keyTyped(Keyboard.getEventCharacter(), Keyboard.getEventKey());
@@ -702,23 +621,12 @@ public abstract class GuiScreen extends Gui implements GuiYesNoCallback {
 		this.mc.dispatchKeypresses();
 	}
 
-	/**+
-	 * Called from the main game loop to update the screen.
-	 */
 	public void updateScreen() {
 	}
 
-	/**+
-	 * Called when the screen is unloaded. Used to disable keyboard
-	 * repeat events
-	 */
 	public void onGuiClosed() {
 	}
 
-	/**+
-	 * Draws either a gradient over the background screen (when it
-	 * exists) or a flat gradient over background.png
-	 */
 	public void drawDefaultBackground() {
 		this.drawWorldBackground(0);
 	}
@@ -786,33 +694,10 @@ public abstract class GuiScreen extends Gui implements GuiYesNoCallback {
 
 	}
 
-	/**+
-	 * Draws the background (i is always 0 as of 1.2.2)
-	 */
 	public void drawBackground(int tint) {
-		GlStateManager.disableLighting();
-		GlStateManager.disableFog();
-		Tessellator tessellator = Tessellator.getInstance();
-		WorldRenderer worldrenderer = tessellator.getWorldRenderer();
-		this.mc.getTextureManager().bindTexture(optionsBackground);
-		GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-		float f = 32.0F;
-		worldrenderer.begin(7, DefaultVertexFormats.POSITION_TEX_COLOR);
-		worldrenderer.pos(0.0D, (double) this.height, 0.0D)
-				.tex(0.0D, (double) ((float) this.height / 32.0F + (float) tint)).color(64, 64, 64, 255).endVertex();
-		worldrenderer.pos((double) this.width, (double) this.height, 0.0D)
-				.tex((double) ((float) this.width / 32.0F), (double) ((float) this.height / 32.0F + (float) tint))
-				.color(64, 64, 64, 255).endVertex();
-		worldrenderer.pos((double) this.width, 0.0D, 0.0D).tex((double) ((float) this.width / 32.0F), (double) tint)
-				.color(64, 64, 64, 255).endVertex();
-		worldrenderer.pos(0.0D, 0.0D, 0.0D).tex(0.0D, (double) tint).color(64, 64, 64, 255).endVertex();
-		tessellator.draw();
+		GuiTheme.drawBackground(this);
 	}
 
-	/**+
-	 * Returns true if this GUI should pause the game when it is
-	 * displayed in single-player
-	 */
 	public boolean doesGuiPauseGame() {
 		return true;
 	}
@@ -833,25 +718,15 @@ public abstract class GuiScreen extends Gui implements GuiYesNoCallback {
 		EagRuntime.openLink(parURI);
 	}
 
-	/**+
-	 * Returns true if either windows ctrl key is down or if either
-	 * mac meta key is down
-	 */
 	public static boolean isCtrlKeyDown() {
 		return Minecraft.isRunningOnMac ? Keyboard.isKeyDown(219) || Keyboard.isKeyDown(220)
 				: Keyboard.isKeyDown(29) || Keyboard.isKeyDown(157);
 	}
 
-	/**+
-	 * Returns true if either shift key is down
-	 */
 	public static boolean isShiftKeyDown() {
 		return Keyboard.isKeyDown(42) || Keyboard.isKeyDown(54);
 	}
 
-	/**+
-	 * Returns true if either alt key is down
-	 */
 	public static boolean isAltKeyDown() {
 		return Keyboard.isKeyDown(56) || Keyboard.isKeyDown(184);
 	}
@@ -872,10 +747,6 @@ public abstract class GuiScreen extends Gui implements GuiYesNoCallback {
 		return parInt1 == 30 && isCtrlKeyDown() && !isShiftKeyDown() && !isAltKeyDown();
 	}
 
-	/**+
-	 * Called when the GUI is resized in order to update the world
-	 * and the resolution
-	 */
 	public void onResize(Minecraft mcIn, int parInt1, int parInt2) {
 		this.setWorldAndResolution(mcIn, parInt1, parInt2);
 	}

@@ -1,0 +1,1 @@
+do ./Mods.sh then ./CompileJS.sh and ./CompileEPK.sh Finally just do ./MakeOfflineDownload.sh the Wasm wont work bc we broke it lol

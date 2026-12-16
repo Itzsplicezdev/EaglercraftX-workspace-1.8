@@ -1,5 +1,7 @@
 package net.minecraft.world.gen.layer;
 
+import hylex.GenLayerModOcean;
+import hylex.ModBiomes;
 import java.util.concurrent.Callable;
 
 import net.lax1dude.eaglercraft.v1_8.sp.server.GenLayerEaglerRivers;
@@ -96,10 +98,12 @@ public abstract class GenLayer {
 
 		GenLayerSmooth genlayersmooth1 = new GenLayerSmooth(1000L, genlayerhills);
 		GenLayerRiverMix genlayerrivermix = new GenLayerRiverMix(100L, genlayersmooth1, genlayerriver);
-		GenLayerVoronoiZoom genlayervoronoizoom = new GenLayerVoronoiZoom(10L, genlayerrivermix);
-		genlayerrivermix.initWorldGenSeed(seed);
+		// Hylex: custom ocean biomes replace whole ocean regions after rivers and shores are done
+		GenLayer finallayer = ModBiomes.hasOceanRare() ? new GenLayerModOcean(1337L, genlayerrivermix) : genlayerrivermix;
+		GenLayerVoronoiZoom genlayervoronoizoom = new GenLayerVoronoiZoom(10L, finallayer);
+		finallayer.initWorldGenSeed(seed);
 		genlayervoronoizoom.initWorldGenSeed(seed);
-		return new GenLayer[] { genlayerrivermix, genlayervoronoizoom, genlayerrivermix };
+		return new GenLayer[] { finallayer, genlayervoronoizoom, finallayer };
 	}
 
 	public GenLayer(long parLong1) {

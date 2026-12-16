@@ -19,12 +19,12 @@ import net.minecraft.item.ItemStack;
 
 /**+
  * This portion of EaglercraftX contains deobfuscated Minecraft 1.8 source code.
- * 
+ *
  * Minecraft 1.8.8 bytecode is (c) 2015 Mojang AB. "Do not distribute!"
  * Mod Coder Pack v9.18 deobfuscation configs are (c) Copyright by the MCP Team
- * 
+ *
  * EaglercraftX 1.8 patch files (c) 2022-2025 lax1dude, ayunami2000. All Rights Reserved.
- * 
+ *
  * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
  * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
  * WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED.
@@ -35,20 +35,13 @@ import net.minecraft.item.ItemStack;
  * WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
  * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
  * POSSIBILITY OF SUCH DAMAGE.
- * 
+ *
  */
 public class FurnaceRecipes {
 	private static FurnaceRecipes smeltingBase;
 	private Map<ItemStack, ItemStack> smeltingList = Maps.newHashMap();
-	/**+
-	 * A list which contains how many experience points each recipe
-	 * output will give.
-	 */
 	private ObjectFloatMap<ItemStack> experienceList = new ObjectFloatHashMap<>();
 
-	/**+
-	 * Returns an instance of FurnaceRecipes.
-	 */
 	public static FurnaceRecipes instance() {
 		if (smeltingBase == null) {
 			smeltingBase = new FurnaceRecipes();
@@ -94,35 +87,23 @@ public class FurnaceRecipes {
 		this.addSmeltingRecipeForBlock(Blocks.lapis_ore, new ItemStack(Items.dye, 1, EnumDyeColor.BLUE.getDyeDamage()),
 				0.2F);
 		this.addSmeltingRecipeForBlock(Blocks.quartz_ore, new ItemStack(Items.quartz), 0.2F);
+
+		hylex.GeneratedRecipes.registerSmelting(this);
 	}
 
-	/**+
-	 * Adds a smelting recipe, where the input item is an instance
-	 * of Block.
-	 */
 	public void addSmeltingRecipeForBlock(Block input, ItemStack stack, float experience) {
 		this.addSmelting(Item.getItemFromBlock(input), stack, experience);
 	}
 
-	/**+
-	 * Adds a smelting recipe using an Item as the input item.
-	 */
 	public void addSmelting(Item input, ItemStack stack, float experience) {
 		this.addSmeltingRecipe(new ItemStack(input, 1, 32767), stack, experience);
 	}
 
-	/**+
-	 * Adds a smelting recipe using an ItemStack as the input for
-	 * the recipe.
-	 */
 	public void addSmeltingRecipe(ItemStack input, ItemStack stack, float experience) {
 		this.smeltingList.put(input, stack);
 		this.experienceList.put(stack, experience);
 	}
 
-	/**+
-	 * Returns the smelting result of an item.
-	 */
 	public ItemStack getSmeltingResult(ItemStack stack) {
 		for (Entry entry : this.smeltingList.entrySet()) {
 			if (this.compareItemStacks(stack, (ItemStack) entry.getKey())) {
@@ -133,10 +114,6 @@ public class FurnaceRecipes {
 		return null;
 	}
 
-	/**+
-	 * Compares two itemstacks to ensure that they are the same.
-	 * This checks both the item and the metadata of the item.
-	 */
 	private boolean compareItemStacks(ItemStack stack1, ItemStack stack2) {
 		return stack2.getItem() == stack1.getItem()
 				&& (stack2.getMetadata() == 32767 || stack2.getMetadata() == stack1.getMetadata());

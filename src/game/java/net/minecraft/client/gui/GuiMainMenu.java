@@ -2,13 +2,9 @@ package net.minecraft.client.gui;
 
 import static net.lax1dude.eaglercraft.v1_8.opengl.RealOpenGLEnums.*;
 
-import java.io.BufferedReader;
 import java.io.IOException;
-import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Calendar;
 import java.util.Date;
 
 import net.lax1dude.eaglercraft.v1_8.EagRuntime;
@@ -18,9 +14,6 @@ import net.lax1dude.eaglercraft.v1_8.EaglercraftRandom;
 import net.lax1dude.eaglercraft.v1_8.EaglercraftVersion;
 import net.lax1dude.eaglercraft.v1_8.Mouse;
 
-import com.google.common.base.Charsets;
-import com.google.common.collect.Lists;
-
 import net.lax1dude.eaglercraft.v1_8.crypto.SHA1Digest;
 import net.lax1dude.eaglercraft.v1_8.internal.EnumCursorType;
 import net.lax1dude.eaglercraft.v1_8.log4j.LogManager;
@@ -28,6 +21,7 @@ import net.lax1dude.eaglercraft.v1_8.log4j.Logger;
 import net.lax1dude.eaglercraft.v1_8.opengl.EaglercraftGPU;
 import net.lax1dude.eaglercraft.v1_8.opengl.GlStateManager;
 import net.lax1dude.eaglercraft.v1_8.opengl.WorldRenderer;
+import net.lax1dude.eaglercraft.v1_8.profile.EaglerProfile;
 import net.lax1dude.eaglercraft.v1_8.profile.GuiScreenEditProfile;
 import net.lax1dude.eaglercraft.v1_8.sp.SingleplayerServerController;
 import net.lax1dude.eaglercraft.v1_8.sp.gui.GuiScreenDemoPlayWorldSelection;
@@ -70,31 +64,53 @@ import net.minecraft.world.storage.ISaveFormat;
 public class GuiMainMenu extends GuiScreen implements GuiYesNoCallback {
 	private static final Logger logger = LogManager.getLogger();
 	private static final EaglercraftRandom RANDOM = new EaglercraftRandom();
+
+	private static final int ID_OPTIONS = 0;
+	private static final int ID_SINGLEPLAYER = 1;
+	private static final int ID_MULTIPLAYER = 2;
+	private static final int ID_MODS = 3;
+	private static final int ID_PLAYER = 4;
+	private static final int ID_LANGUAGE = 5;
+	private static final int ID_DEMO_PLAY = 11;
+	private static final int ID_DEMO_RESET = 12;
+	private static final int ID_FORK = 14;
+	private static final int ID_DOWNLOAD = 15;
+
+	private static final int ACCENT_RGB = 0xFFFFFF;
+	private static final int ACCENT_ARGB = 0xFFFFFFFF;
+
+	private static final int BIG_W = 100;
+	private static final int BIG_H = 52;
+	private static final int BIG_GAP = 8;
+	private static final int SMALL_W = 72;
+	private static final int SMALL_H = 16;
+	private static final int SMALL_GAP = 6;
+
+	private static final String BUILD_NAME = "u1";
+	private static final String BUILD_AUTHOR = "Itzsplicez";
+
+	private static final int PARTICLE_COUNT = 40;
+
+	private static long menuOpenTime = System.currentTimeMillis();
+
 	private float updateCounter;
 	private boolean isDefault;
 	private static final int lendef = 5987;
 	private static final byte[] sha1def = new byte[] { -107, 77, 108, 49, 11, -100, -8, -119, -1, -100, -85, -55, 18,
 			-69, -107, 113, -93, -101, -79, 32 };
-	private String splashText;
 	private GuiButton buttonResetDemo;
 	private int panoramaTimer;
-	/**+
-	 * Texture allocated for the current viewport of the main menu's
-	 * panorama background.
-	 */
 	private static DynamicTexture viewportTexture = null;
 	private boolean field_175375_v = true;
-	private String openGLWarning1;
-	private String openGLWarning2;
-	private static final ResourceLocation splashTexts = new ResourceLocation("texts/splashes.txt");
 	private static final ResourceLocation minecraftTitleTextures = new ResourceLocation(
 			"textures/gui/title/minecraft.png");
 	private static final ResourceLocation minecraftTitleBlurFlag = new ResourceLocation(
 			"textures/gui/title/background/enable_blur.txt");
 	private static final ResourceLocation eaglerGuiTextures = new ResourceLocation("eagler:gui/eagler_gui.png");
-	/**+
-	 * An array of all the paths to the panorama pictures.
-	 */
+	private static final ResourceLocation mainOverlayTexture = new ResourceLocation(
+			"textures/gui/title/background/main.png");
+	private static final ResourceLocation pfpTexture = new ResourceLocation(
+			"textures/gui/title/background/pfp.png");
 	private static final ResourceLocation[] titlePanoramaPaths = new ResourceLocation[] {
 			new ResourceLocation("textures/gui/title/background/panorama_0.png"),
 			new ResourceLocation("textures/gui/title/background/panorama_1.png"),
@@ -102,62 +118,135 @@ public class GuiMainMenu extends GuiScreen implements GuiYesNoCallback {
 			new ResourceLocation("textures/gui/title/background/panorama_3.png"),
 			new ResourceLocation("textures/gui/title/background/panorama_4.png"),
 			new ResourceLocation("textures/gui/title/background/panorama_5.png") };
-	private int field_92024_r;
-	private int field_92023_s;
-	private int field_92022_t;
-	private int field_92021_u;
-	private int field_92020_v;
-	private int field_92019_w;
 	private static ResourceLocation backgroundTexture = null;
 	private GuiUpdateCheckerOverlay updateCheckerOverlay;
 	private GuiButton downloadOfflineButton;
 	private boolean enableBlur = true;
 	private boolean shouldReload = false;
 
+	private int logoY = 0;
+	private int panelX0 = 0;
+	private int panelY0 = 0;
+	private int panelX1 = 0;
+	private int panelY1 = 0;
+
+	private final float[] particleX = new float[PARTICLE_COUNT];
+	private final float[] particleY = new float[PARTICLE_COUNT];
+	private final float[] particleSpeed = new float[PARTICLE_COUNT];
+	private final float[] particlePhase = new float[PARTICLE_COUNT];
+	private final int[] particleSize = new int[PARTICLE_COUNT];
+
 	private static GuiMainMenu instance = null;
+
+	private static class MenuButton extends GuiButton {
+		private float anim = 0.0F;
+		private final int index;
+		private final boolean big;
+		private final String sub;
+
+		public MenuButton(int id, int x, int y, int w, int h, String text, String sub, int index, boolean big) {
+			super(id, x, y, w, h, text);
+			this.index = index;
+			this.big = big;
+			this.sub = sub;
+		}
+
+		public void drawButton(Minecraft mc, int mouseX, int mouseY) {
+			if (!this.visible) {
+				return;
+			}
+			this.hovered = mouseX >= this.xPosition && mouseY >= this.yPosition
+					&& mouseX < this.xPosition + this.width && mouseY < this.yPosition + this.height;
+
+			float target = (this.hovered && this.enabled) ? 1.0F : 0.0F;
+			this.anim += (target - this.anim) * 0.22F;
+			if (Math.abs(target - this.anim) < 0.01F) {
+				this.anim = target;
+			}
+
+			float rise = (float) (System.currentTimeMillis() - menuOpenTime - 250L - this.index * 80L) / 450.0F;
+			rise = Math.max(0.0F, Math.min(1.0F, rise));
+			float inv = 1.0F - rise;
+			float ease = 1.0F - inv * inv * inv;
+			int fade = (int) (ease * 255.0F);
+			if (fade <= 4) {
+				return;
+			}
+
+			int x0 = this.xPosition;
+			int y0 = this.yPosition + (int) (inv * 18.0F);
+			int x1 = x0 + this.width;
+			int y1 = y0 + this.height;
+
+			int baseA = (int) (ease * (this.big ? 0x78 : 0x5A));
+			drawRect(x0, y0, x1, y1, baseA << 24);
+			int glowA = (int) (this.anim * ease * 0x34);
+			if (glowA > 0) {
+				drawRect(x0, y0, x1, y1, (glowA << 24) | ACCENT_RGB);
+			}
+			drawRect(x0, y0, x1, y0 + 1, ((int) (ease * 0x40) << 24) | 0xFFFFFF);
+			int half = (int) (this.anim * (this.width / 2));
+			if (half > 0) {
+				int mid = x0 + this.width / 2;
+				drawRect(mid - half, y1 - 2, mid + half, y1, (fade << 24) | ACCENT_RGB);
+			}
+
+			int rgb;
+			if (!this.enabled) {
+				rgb = 0x606060;
+			} else if (this.hovered) {
+				rgb = 0xFFFFFF;
+			} else {
+				rgb = 0xC8C8C8;
+			}
+
+			if (this.big) {
+				GlStateManager.pushMatrix();
+				GlStateManager.translate((float) (x0 + 8), (float) (y0 + 7), 0.0F);
+				GlStateManager.scale(0.75F, 0.75F, 0.75F);
+				String num = "0" + (this.index + 1);
+				mc.fontRendererObj.drawStringWithShadow(num, 0, 0,
+						(fade << 24) | (this.enabled ? ACCENT_RGB : 0x606060));
+				GlStateManager.popMatrix();
+
+				int tx = x0 + 8 + (int) (this.anim * 3.0F);
+				mc.fontRendererObj.drawStringWithShadow(this.displayString, tx, y0 + 26, (fade << 24) | rgb);
+				if (this.sub != null) {
+					GlStateManager.pushMatrix();
+					GlStateManager.translate((float) tx, (float) (y0 + 38), 0.0F);
+					GlStateManager.scale(0.75F, 0.75F, 0.75F);
+					mc.fontRendererObj.drawStringWithShadow(this.sub, 0, 0,
+							((int) (fade * 0.7F) << 24) | 0x9A9A9A);
+					GlStateManager.popMatrix();
+				}
+			} else {
+				int tw = mc.fontRendererObj.getStringWidth(this.displayString);
+				int tx = x0 + (this.width - tw) / 2;
+				int ty = y0 + (this.height - 8) / 2;
+				mc.fontRendererObj.drawStringWithShadow(this.displayString, tx, ty, (fade << 24) | rgb);
+			}
+
+			if (this.hovered && this.enabled) {
+				Mouse.showCursor(EnumCursorType.HAND);
+			}
+		}
+	}
 
 	public GuiMainMenu() {
 		instance = this;
-		this.splashText = "missingno";
+		MenuMusic.allow();
+		menuOpenTime = System.currentTimeMillis();
 		updateCheckerOverlay = new GuiUpdateCheckerOverlay(false, this);
-		BufferedReader bufferedreader = null;
-
-		try {
-			ArrayList arraylist = Lists.newArrayList();
-			bufferedreader = new BufferedReader(new InputStreamReader(
-					Minecraft.getMinecraft().getResourceManager().getResource(splashTexts).getInputStream(),
-					Charsets.UTF_8));
-
-			String s;
-			while ((s = bufferedreader.readLine()) != null) {
-				s = s.trim();
-				if (!s.isEmpty()) {
-					arraylist.add(s);
-				}
-			}
-
-			if (!arraylist.isEmpty()) {
-				while (true) {
-					this.splashText = (String) arraylist.get(RANDOM.nextInt(arraylist.size()));
-					if (this.splashText.hashCode() != 125780783) {
-						break;
-					}
-				}
-			}
-		} catch (IOException var12) {
-			;
-		} finally {
-			if (bufferedreader != null) {
-				try {
-					bufferedreader.close();
-				} catch (IOException var11) {
-					;
-				}
-			}
-
-		}
 
 		this.updateCounter = RANDOM.nextFloat();
+
+		for (int i = 0; i < PARTICLE_COUNT; ++i) {
+			this.particleX[i] = RANDOM.nextFloat();
+			this.particleY[i] = RANDOM.nextFloat();
+			this.particleSpeed[i] = 0.0008F + RANDOM.nextFloat() * 0.0022F;
+			this.particlePhase[i] = RANDOM.nextFloat() * 6.2831F;
+			this.particleSize[i] = RANDOM.nextInt(4) == 0 ? 2 : 1;
+		}
 
 		reloadResourceFlags();
 	}
@@ -214,11 +303,16 @@ public class GuiMainMenu extends GuiScreen implements GuiYesNoCallback {
 		}
 	}
 
-	/**+
-	 * Called from the main game loop to update the screen.
-	 */
 	public void updateScreen() {
+		MenuMusic.play(this.mc);
 		++this.panoramaTimer;
+		for (int i = 0; i < PARTICLE_COUNT; ++i) {
+			this.particleY[i] -= this.particleSpeed[i];
+			if (this.particleY[i] < -0.02F) {
+				this.particleY[i] = 1.02F;
+				this.particleX[i] = RANDOM.nextFloat();
+			}
+		}
 		if (downloadOfflineButton != null) {
 			downloadOfflineButton.enabled = !UpdateService.shouldDisableDownloadButton();
 		}
@@ -228,156 +322,128 @@ public class GuiMainMenu extends GuiScreen implements GuiYesNoCallback {
 		}
 	}
 
-	/**+
-	 * Returns true if this GUI should pause the game when it is
-	 * displayed in single-player
-	 */
 	public boolean doesGuiPauseGame() {
 		return false;
 	}
 
-	/**+
-	 * Fired when a key is typed (except F11 which toggles full
-	 * screen). This is the equivalent of
-	 * KeyListener.keyTyped(KeyEvent e). Args : character (character
-	 * on the key), keyCode (lwjgl Keyboard key code)
-	 */
 	protected void keyTyped(char parChar1, int parInt1) {
 	}
 
-	/**+
-	 * Adds the buttons (and other controls) to the screen in
-	 * question. Called when the GUI is displayed and when the
-	 * window resizes, the buttonList is cleared beforehand.
-	 */
 	public void initGui() {
 		if (viewportTexture == null) {
 			viewportTexture = new DynamicTexture(256, 256);
 			backgroundTexture = this.mc.getTextureManager().getDynamicTextureLocation("background", viewportTexture);
 		}
 		this.updateCheckerOverlay.setResolution(mc, width, height);
-		Calendar calendar = Calendar.getInstance();
-		calendar.setTime(new Date());
-		if (calendar.get(2) + 1 == 12 && calendar.get(5) == 24) {
-			this.splashText = "Merry X-mas!";
-		} else if (calendar.get(2) + 1 == 1 && calendar.get(5) == 1) {
-			this.splashText = "Happy new year!";
-		} else if (calendar.get(2) + 1 == 10 && calendar.get(5) == 31) {
-			this.splashText = "OOoooOOOoooo! Spooky!";
-		}
 
-		int i = this.height / 4 + 48;
+		boolean demo = this.mc.isDemo();
 
-		boolean isFork = !EaglercraftVersion.projectOriginAuthor.equalsIgnoreCase(EaglercraftVersion.projectForkVendor);
+		boolean showFork = !demo && EaglercraftVersion.mainMenuEnableGithubButton;
+		boolean showDownload = !demo && !showFork && EagRuntime.getConfiguration().isEnableDownloadOfflineButton()
+				&& (EagRuntime.getConfiguration().getDownloadOfflineButtonLink() != null
+						|| (!EagRuntime.isOfflineDownloadURL() && UpdateService.supported()
+								&& UpdateService.getClientSignatureData() != null));
 
-		if (isFork && EaglercraftVersion.mainMenuStringF != null && EaglercraftVersion.mainMenuStringF.length() > 0) {
-			i += 11;
-		}
+		int cx = this.width / 2;
+		this.logoY = Math.max(24, this.height / 8);
 
-		if (this.mc.isDemo()) {
-			this.addDemoButtons(i, 24);
+		int bigCount = demo ? 2 : 3;
+		int smallCount = 3 + (showFork || showDownload ? 1 : 0);
+
+		int bigTotal = bigCount * BIG_W + (bigCount - 1) * BIG_GAP;
+		int smallTotal = smallCount * SMALL_W + (smallCount - 1) * SMALL_GAP;
+
+		int bigY = this.logoY + 84;
+		int smallY = bigY + BIG_H + 10;
+
+		int idx = 0;
+		int bx = cx - bigTotal / 2;
+
+		if (demo) {
+			this.buttonList.add(new MenuButton(ID_DEMO_PLAY, bx, bigY, BIG_W, BIG_H, I18n.format("menu.playdemo"),
+					"Try it for free", idx++, true));
+			bx += BIG_W + BIG_GAP;
+			this.buttonList.add(this.buttonResetDemo = new MenuButton(ID_DEMO_RESET, bx, bigY, BIG_W, BIG_H,
+					I18n.format("menu.resetdemo"), "Wipe the world", idx++, true));
+			this.buttonResetDemo.enabled = this.mc.gameSettings.hasCreatedDemoWorld;
 		} else {
-			this.addSingleplayerMultiplayerButtons(i, 24);
+			this.buttonList.add(new MenuButton(ID_SINGLEPLAYER, bx, bigY, BIG_W, BIG_H, "Singleplayer",
+					"Play offline", idx++, true));
+			bx += BIG_W + BIG_GAP;
+			this.buttonList.add(new MenuButton(ID_MULTIPLAYER, bx, bigY, BIG_W, BIG_H, "Multiplayer",
+					"Join servers", idx++, true));
+			bx += BIG_W + BIG_GAP;
+			this.buttonList.add(new MenuButton(ID_MODS, bx, bigY, BIG_W, BIG_H, "Mods", "Extra content", idx++,
+					true));
 		}
 
-		this.buttonList.add(new GuiButton(0, this.width / 2 - 100, i + 72 + 12, 98, 20,
-				I18n.format("menu.options", new Object[0])));
-		this.buttonList.add(new GuiButton(4, this.width / 2 + 2, i + 72 + 12, 98, 20,
-				I18n.format("menu.editProfile", new Object[0])));
+		int sx = cx - smallTotal / 2;
+		this.buttonList.add(new MenuButton(ID_OPTIONS, sx, smallY, SMALL_W, SMALL_H, "Options", null, idx++, false));
+		sx += SMALL_W + SMALL_GAP;
+		this.buttonList.add(new MenuButton(ID_PLAYER, sx, smallY, SMALL_W, SMALL_H, "Player", null, idx++, false));
+		sx += SMALL_W + SMALL_GAP;
+		this.buttonList.add(
+				new MenuButton(ID_LANGUAGE, sx, smallY, SMALL_W, SMALL_H, "Language", null, idx++, false));
+		sx += SMALL_W + SMALL_GAP;
 
-		this.buttonList.add(new GuiButtonLanguage(5, this.width / 2 - 124, i + 72 + 12));
-
-		if (isFork) {
-			this.openGLWarning1 = EaglercraftVersion.mainMenuStringE;
-			this.openGLWarning2 = EaglercraftVersion.mainMenuStringF;
-			boolean line2 = this.openGLWarning2 != null && this.openGLWarning2.length() > 0;
-			this.field_92023_s = this.fontRendererObj.getStringWidth(this.openGLWarning1);
-			this.field_92024_r = this.fontRendererObj.getStringWidth(this.openGLWarning2);
-			int j = Math.max(this.field_92023_s, this.field_92024_r);
-			this.field_92022_t = (this.width - j) / 2;
-			this.field_92021_u = ((GuiButton) this.buttonList.get(0)).yPosition - (line2 ? 32 : 21);
-			this.field_92020_v = this.field_92022_t + j;
-			this.field_92019_w = this.field_92021_u + (line2 ? 24 : 11);
+		this.downloadOfflineButton = null;
+		if (showFork) {
+			this.buttonList.add(new MenuButton(ID_FORK, sx, smallY, SMALL_W, SMALL_H,
+					I18n.format("menu.forkOnGitlab"), null, idx++, false));
+		} else if (showDownload) {
+			this.buttonList.add(this.downloadOfflineButton = new MenuButton(ID_DOWNLOAD, sx, smallY, SMALL_W,
+					SMALL_H, I18n.format("update.downloadOffline"), null, idx++, false));
+			this.downloadOfflineButton.enabled = !UpdateService.shouldDisableDownloadButton();
 		}
+
+		int panelW = Math.max(bigTotal, smallTotal) + 24;
+		this.panelX0 = cx - panelW / 2;
+		this.panelX1 = cx + panelW / 2;
+		this.panelY0 = bigY - 12;
+		this.panelY1 = smallY + SMALL_H + 12;
 
 		this.mc.func_181537_a(false);
 	}
 
-	/**+
-	 * Adds Singleplayer and Multiplayer buttons on Main Menu for
-	 * players who have bought the game.
-	 */
-	private void addSingleplayerMultiplayerButtons(int parInt1, int parInt2) {
-		this.buttonList
-				.add(new GuiButton(1, this.width / 2 - 100, parInt1, I18n.format("menu.singleplayer", new Object[0])));
-		this.buttonList.add(new GuiButton(2, this.width / 2 - 100, parInt1 + parInt2 * 1,
-				I18n.format("menu.multiplayer", new Object[0])));
-		if (EaglercraftVersion.mainMenuEnableGithubButton) {
-			this.buttonList.add(
-					new GuiButton(14, this.width / 2 - 100, parInt1 + parInt2 * 2, I18n.format("menu.forkOnGitlab")));
-		} else {
-			if (EagRuntime.getConfiguration().isEnableDownloadOfflineButton()
-					&& (EagRuntime.getConfiguration().getDownloadOfflineButtonLink() != null
-							|| (!EagRuntime.isOfflineDownloadURL() && UpdateService.supported()
-									&& UpdateService.getClientSignatureData() != null))) {
-				this.buttonList.add(downloadOfflineButton = new GuiButton(15, this.width / 2 - 100,
-						parInt1 + parInt2 * 2, I18n.format("update.downloadOffline")));
-				downloadOfflineButton.enabled = !UpdateService.shouldDisableDownloadButton();
-			}
-		}
-	}
-
-	/**+
-	 * Adds Demo buttons on Main Menu for players who are playing
-	 * Demo.
-	 */
-	private void addDemoButtons(int parInt1, int parInt2) {
-		this.buttonList
-				.add(new GuiButton(11, this.width / 2 - 100, parInt1, I18n.format("menu.playdemo", new Object[0])));
-		this.buttonList.add(this.buttonResetDemo = new GuiButton(12, this.width / 2 - 100, parInt1 + parInt2 * 1,
-				I18n.format("menu.resetdemo", new Object[0])));
-		this.buttonResetDemo.enabled = this.mc.gameSettings.hasCreatedDemoWorld;
-	}
-
-	/**+
-	 * Called by the controls from the buttonList when activated.
-	 * (Mouse pressed for buttons)
-	 */
 	protected void actionPerformed(GuiButton parGuiButton) {
-		if (parGuiButton.id == 0) {
+		if (parGuiButton.id == ID_OPTIONS) {
 			this.mc.displayGuiScreen(new GuiOptions(this, this.mc.gameSettings));
 		}
 
-		if (parGuiButton.id == 5) {
+		if (parGuiButton.id == ID_LANGUAGE) {
 			this.mc.displayGuiScreen(new GuiLanguage(this, this.mc.gameSettings, this.mc.getLanguageManager()));
 		}
 
-		if (parGuiButton.id == 1) {
+		if (parGuiButton.id == ID_SINGLEPLAYER) {
 			this.mc.displayGuiScreen(new GuiScreenIntegratedServerStartup(this));
 		}
 
-		if (parGuiButton.id == 2) {
+		if (parGuiButton.id == ID_MULTIPLAYER) {
 			this.mc.displayGuiScreen(new GuiMultiplayer(this));
 		}
 
-		if (parGuiButton.id == 4) {
+		if (parGuiButton.id == ID_MODS) {
+			this.mc.displayGuiScreen(new GuiMods(this));
+		}
+
+		if (parGuiButton.id == ID_PLAYER) {
 			this.mc.displayGuiScreen(new GuiScreenEditProfile(this));
 		}
 
-		if (parGuiButton.id == 14) {
+		if (parGuiButton.id == ID_FORK) {
 			EagRuntime.openLink(EaglercraftVersion.projectForkURL);
 		}
 
-		if (parGuiButton.id == 11) {
+		if (parGuiButton.id == ID_DEMO_PLAY) {
 			this.mc.displayGuiScreen(new GuiScreenDemoPlayWorldSelection(this));
 		}
 
-		if (parGuiButton.id == 12) {
+		if (parGuiButton.id == ID_DEMO_RESET) {
 			GuiYesNo guiyesno = GuiSelectWorld.func_152129_a(this, "Demo World", 12);
 			this.mc.displayGuiScreen(guiyesno);
 		}
 
-		if (parGuiButton.id == 15) {
+		if (parGuiButton.id == ID_DOWNLOAD) {
 			if (EagRuntime.getConfiguration().isEnableDownloadOfflineButton()) {
 				String link = EagRuntime.getConfiguration().getDownloadOfflineButtonLink();
 				if (link != null) {
@@ -402,9 +468,6 @@ public class GuiMainMenu extends GuiScreen implements GuiYesNoCallback {
 		}
 	}
 
-	/**+
-	 * Draws the main menu panorama
-	 */
 	private void drawPanorama(int parInt1, int parInt2, float parFloat1) {
 		Tessellator tessellator = Tessellator.getInstance();
 		WorldRenderer worldrenderer = tessellator.getWorldRenderer();
@@ -490,9 +553,6 @@ public class GuiMainMenu extends GuiScreen implements GuiYesNoCallback {
 		GlStateManager.enableDepth();
 	}
 
-	/**+
-	 * Rotate and blurs the skybox view in the main menu
-	 */
 	private void rotateAndBlurSkybox(float parFloat1) {
 		this.mc.getTextureManager().bindTexture(backgroundTexture);
 		EaglercraftGPU.glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
@@ -527,9 +587,6 @@ public class GuiMainMenu extends GuiScreen implements GuiYesNoCallback {
 		GlStateManager.colorMask(true, true, true, true);
 	}
 
-	/**+
-	 * Renders the skybox in the main menu
-	 */
 	private void renderSkybox(int parInt1, int parInt2, float parFloat1) {
 		GlStateManager.viewport(0, 0, 256, 256);
 		this.drawPanorama(parInt1, parInt2, parFloat1);
@@ -560,10 +617,139 @@ public class GuiMainMenu extends GuiScreen implements GuiYesNoCallback {
 		tessellator.draw();
 	}
 
-	/**+
-	 * Draws the screen and all the components in it. Args : mouseX,
-	 * mouseY, renderPartialTicks
-	 */
+	private void drawMainOverlay() {
+		GlStateManager.enableBlend();
+		GlStateManager.tryBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, 1, 0);
+		GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+		this.mc.getTextureManager().bindTexture(mainOverlayTexture);
+		Gui.drawModalRectWithCustomSizedTexture(0, 0, 0.0F, 0.0F, this.width, this.height, (float) this.width,
+				(float) this.height);
+		GlStateManager.disableBlend();
+	}
+
+	private void drawSmallString(String text, int x, int y, int color) {
+		GlStateManager.pushMatrix();
+		GlStateManager.translate((float) x, (float) y, 0.0F);
+		GlStateManager.scale(0.75F, 0.75F, 0.75F);
+		this.fontRendererObj.drawStringWithShadow(text, 0, 0, color);
+		GlStateManager.popMatrix();
+	}
+
+	private int smallWidth(String text) {
+		return this.fontRendererObj.getStringWidth(text) * 3 / 4;
+	}
+
+	private void drawPfp(int x, int y, int size) {
+		GlStateManager.enableBlend();
+		GlStateManager.tryBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, 1, 0);
+		GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+		this.mc.getTextureManager().bindTexture(pfpTexture);
+		Gui.drawModalRectWithCustomSizedTexture(x, y, 0.0F, 0.0F, size, size, (float) size, (float) size);
+		GlStateManager.disableBlend();
+	}
+
+	private void drawEmbers() {
+		long now = System.currentTimeMillis();
+		for (int i = 0; i < PARTICLE_COUNT; ++i) {
+			float sway = MathHelper.sin((float) (now % 100000L) / 900.0F + this.particlePhase[i]) * 6.0F;
+			int px = (int) (this.particleX[i] * this.width + sway);
+			int py = (int) (this.particleY[i] * this.height);
+			float twinkle = (MathHelper.sin((float) (now % 100000L) / 450.0F + i * 1.7F) + 1.0F) * 0.5F;
+			int a = 20 + (int) (twinkle * 90.0F);
+			int s = this.particleSize[i];
+			drawRect(px, py, px + s, py + s, (a << 24) | ACCENT_RGB);
+		}
+	}
+
+	private void drawAtmosphere() {
+		long now = System.currentTimeMillis();
+		int scanY = (int) ((now / 25L) % (long) (this.height + 40)) - 20;
+		this.drawGradientRect(0, scanY - 10, this.width, scanY, 0x00FFFFFF, 0x10FFFFFF);
+		drawRect(0, scanY, this.width, scanY + 1, 0x18FFFFFF);
+		this.drawGradientRect(0, scanY + 1, this.width, scanY + 11, 0x10FFFFFF, 0x00FFFFFF);
+
+		this.drawGradientRect(0, 0, this.width, 40, 0xA0000000, 0x00000000);
+		this.drawGradientRect(0, this.height - 70, this.width, this.height, 0x00000000, 0xA0000000);
+	}
+
+	private void bracket(int x, int y, int dx, int dy, int len, int color) {
+		drawRect(Math.min(x, x + dx * len), y, Math.max(x, x + dx * len), y + 1, color);
+		drawRect(x, Math.min(y, y + dy * len), x + 1, Math.max(y, y + dy * len), color);
+	}
+
+	private void drawDockPanel() {
+		long now = System.currentTimeMillis();
+		float open = (float) (now - menuOpenTime - 100L) / 500.0F;
+		open = Math.max(0.0F, Math.min(1.0F, open));
+		float ease = 1.0F - (1.0F - open) * (1.0F - open);
+
+		int pa = (int) (ease * 0x70);
+		drawRect(this.panelX0, this.panelY0, this.panelX1, this.panelY1, pa << 24);
+		this.drawGradientRect(this.panelX0, this.panelY0, this.panelX1, this.panelY0 + 14,
+				((int) (ease * 0x20) << 24) | 0xFFFFFF, 0x00FFFFFF);
+
+		float pulse = (MathHelper.sin((float) (now % 100000L) / 650.0F) + 1.0F) * 0.5F;
+		int ba = (int) (ease * (0x90 + (int) (pulse * 0x6F)));
+		int c = (ba << 24) | ACCENT_RGB;
+		int len = 10;
+		bracket(this.panelX0, this.panelY0, 1, 1, len, c);
+		bracket(this.panelX1 - 1, this.panelY0, -1, 1, len, c);
+		bracket(this.panelX0, this.panelY1 - 1, 1, -1, len, c);
+		bracket(this.panelX1 - 1, this.panelY1 - 1, -1, -1, len, c);
+	}
+
+	private void drawProfileChip() {
+		long now = System.currentTimeMillis();
+		float pulse = (MathHelper.sin((float) (now % 100000L) / 700.0F) + 1.0F) * 0.5F;
+
+		int x = 6;
+		int y = 6;
+		int pfp = 18;
+
+		String name = EaglerProfile.getName();
+		if (name == null || name.isEmpty()) {
+			name = "Player";
+		}
+		int maxName = 80;
+		while (name.length() > 1 && this.fontRendererObj.getStringWidth(name) > maxName) {
+			name = name.substring(0, name.length() - 1);
+		}
+		int w = pfp + 10 + Math.max(this.fontRendererObj.getStringWidth(name), smallWidth("online")) + 20;
+		int h = pfp + 6;
+
+		drawRect(x, y, x + w, y + h, 0x88000000);
+		drawRect(x, y + h - 1, x + w, y + h, 0x55FFFFFF);
+		drawRect(x + 3, y + 3, x + 3 + pfp, y + 3 + pfp, ACCENT_ARGB);
+		drawPfp(x + 4, y + 4, pfp - 2);
+
+		this.fontRendererObj.drawStringWithShadow(name, x + pfp + 8, y + 3, 0xFFFFFFFF);
+		drawSmallString("online", x + pfp + 8, y + 13, 0xFF9A9A9A);
+
+		int da = 0x60 + (int) (pulse * 0x9F);
+		int dx = x + w - 10;
+		int dy = y + h / 2 - 2;
+		drawRect(dx - 1, dy - 1, dx + 5, dy + 5, 0x33FFFFFF);
+		drawRect(dx, dy, dx + 4, dy + 4, (da << 24) | 0xFFFFFF);
+	}
+
+	private void drawTagline(int cx, int ty) {
+		String left = BUILD_NAME;
+		String mid = "  \u00B7  ";
+		String right = "made by " + BUILD_AUTHOR;
+		int wl = this.fontRendererObj.getStringWidth(left);
+		int wm = this.fontRendererObj.getStringWidth(mid);
+		int wr = this.fontRendererObj.getStringWidth(right);
+		int total = wl + wm + wr;
+		int tx = cx - total / 2;
+
+		drawRect(tx - 54, ty + 4, tx - 8, ty + 5, 0x55FFFFFF);
+		drawRect(tx + total + 8, ty + 4, tx + total + 54, ty + 5, 0x55FFFFFF);
+
+		this.fontRendererObj.drawStringWithShadow(left, tx, ty, ACCENT_ARGB);
+		this.fontRendererObj.drawStringWithShadow(mid, tx + wl, ty, 0xFF606060);
+		this.fontRendererObj.drawStringWithShadow(right, tx + wl + wm, ty, 0xFFB4B4B4);
+	}
+
 	public void drawScreen(int i, int j, float f) {
 		GlStateManager.disableAlpha();
 		if (enableBlur) {
@@ -572,13 +758,22 @@ public class GuiMainMenu extends GuiScreen implements GuiYesNoCallback {
 			this.drawPanorama(i, j, f);
 		}
 		GlStateManager.enableAlpha();
-		short short1 = 274;
-		int k = this.width / 2 - short1 / 2;
-		byte b0 = 30;
+
+		this.drawMainOverlay();
+
 		if (enableBlur) {
 			this.drawGradientRect(0, 0, this.width, this.height, -2130706433, 16777215);
 			this.drawGradientRect(0, 0, this.width, this.height, 0, Integer.MIN_VALUE);
 		}
+
+		this.drawAtmosphere();
+		this.drawEmbers();
+		this.drawDockPanel();
+
+		int cx = this.width / 2;
+		short short1 = 274;
+		int k = cx - short1 / 2;
+
 		this.mc.getTextureManager().bindTexture(minecraftTitleTextures);
 		GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
 		boolean minc = (double) this.updateCounter < 1.0E-4D;
@@ -586,49 +781,27 @@ public class GuiMainMenu extends GuiScreen implements GuiYesNoCallback {
 			minc = !minc;
 		}
 		if (minc) {
-			this.drawTexturedModalRect(k + 0, b0 + 0, 0, 0, 99, 44);
-			this.drawTexturedModalRect(k + 99, b0 + 0, 129, 0, 27, 44);
-			this.drawTexturedModalRect(k + 99 + 26, b0 + 0, 126, 0, 3, 44);
-			this.drawTexturedModalRect(k + 99 + 26 + 3, b0 + 0, 99, 0, 26, 44);
-			this.drawTexturedModalRect(k + 154, b0 + 0, 0, 45, 155, 44);
+			this.drawTexturedModalRect(k + 0, logoY + 0, 0, 0, 99, 44);
+			this.drawTexturedModalRect(k + 99, logoY + 0, 129, 0, 27, 44);
+			this.drawTexturedModalRect(k + 99 + 26, logoY + 0, 126, 0, 3, 44);
+			this.drawTexturedModalRect(k + 99 + 26 + 3, logoY + 0, 99, 0, 26, 44);
+			this.drawTexturedModalRect(k + 154, logoY + 0, 0, 45, 155, 44);
 		} else {
-			this.drawTexturedModalRect(k + 0, b0 + 0, 0, 0, 155, 44);
-			this.drawTexturedModalRect(k + 155, b0 + 0, 0, 45, 155, 44);
+			this.drawTexturedModalRect(k + 0, logoY + 0, 0, 0, 155, 44);
+			this.drawTexturedModalRect(k + 155, logoY + 0, 0, 45, 155, 44);
 		}
 
-		boolean isForkLabel = ((this.openGLWarning1 != null && this.openGLWarning1.length() > 0)
-				|| (this.openGLWarning2 != null && this.openGLWarning2.length() > 0));
+		this.drawTagline(cx, logoY + 52);
+		this.drawProfileChip();
 
-		if (isForkLabel) {
-			drawRect(this.field_92022_t - 3, this.field_92021_u - 3, this.field_92020_v + 3, this.field_92019_w,
-					1428160512);
-			if (this.openGLWarning1 != null)
-				this.drawString(this.fontRendererObj, this.openGLWarning1, this.field_92022_t, this.field_92021_u, -1);
-			if (this.openGLWarning2 != null)
-				this.drawString(this.fontRendererObj, this.openGLWarning2, (this.width - this.field_92024_r) / 2,
-						this.field_92021_u + 12, -1);
-		}
-
-		GlStateManager.pushMatrix();
-		GlStateManager.translate((float) (this.width / 2 + 90), 70.0F, 0.0F);
-		GlStateManager.rotate(isForkLabel ? -12.0F : -20.0F, 0.0F, 0.0F, 1.0F);
-		float f1 = 1.8F - MathHelper
-				.abs(MathHelper.sin((float) (Minecraft.getSystemTime() % 1000L) / 1000.0F * 3.1415927F * 2.0F) * 0.1F);
-		f1 = f1 * 100.0F / (float) (this.fontRendererObj.getStringWidth(this.splashText) + 32);
-		if (isForkLabel) {
-			f1 *= 0.8f;
-		}
-		GlStateManager.scale(f1, f1, f1);
-		this.drawCenteredString(this.fontRendererObj, this.splashText, 0, -8, -256);
-		GlStateManager.popMatrix();
-
+		int textX = 4;
 		String s = EaglercraftVersion.mainMenuStringA;
 		if (this.mc.isDemo()) {
 			s += " Demo";
 		}
-		this.drawString(this.fontRendererObj, s, 2, this.height - 20, -1);
+		this.drawString(this.fontRendererObj, s, textX, this.height - 20, -1);
 		s = EaglercraftVersion.mainMenuStringB;
-		this.drawString(this.fontRendererObj, s, 2, this.height - 10, -1);
+		this.drawString(this.fontRendererObj, s, textX, this.height - 10, -1);
 
 		String s1 = EaglercraftVersion.mainMenuStringC;
 		this.drawString(this.fontRendererObj, s1, this.width - this.fontRendererObj.getStringWidth(s1) - 2,
@@ -640,53 +813,26 @@ public class GuiMainMenu extends GuiScreen implements GuiYesNoCallback {
 		this.drawString(this.fontRendererObj, s1, this.width - this.fontRendererObj.getStringWidth(s1) - 2,
 				this.height - 10, -1);
 
-		if (!this.mc.isDemo()) {
+		if (!this.mc.isDemo() && EagRuntime.getConfiguration().isEnableSignatureBadge()) {
 			GlStateManager.pushMatrix();
 			GlStateManager.scale(0.75f, 0.75f, 0.75f);
-			int www = 0;
-			int hhh = 0;
-			s1 = EaglercraftVersion.mainMenuStringG;
-			if (s1 != null) {
-				www = this.fontRendererObj.getStringWidth(s1);
-				hhh += 10;
+			UpdateCertificate cert = UpdateService.getClientCertificate();
+			GlStateManager.scale(0.66667f, 0.66667f, 0.66667f);
+			if (cert != null) {
+				s1 = I18n.format("update.digitallySigned",
+						GuiUpdateVersionSlot.dateFmt.format(new Date(cert.sigTimestamp)));
+			} else {
+				s1 = I18n.format("update.signatureInvalid");
 			}
-			s1 = EaglercraftVersion.mainMenuStringH;
-			if (s1 != null) {
-				www = Math.max(www, this.fontRendererObj.getStringWidth(s1));
-				hhh += 10;
-			}
-			if (www > 0) {
-				drawRect(0, 0, www + 6, hhh + 4, 0x55200000);
-				s1 = EaglercraftVersion.mainMenuStringG;
-				if (s1 != null) {
-					www = this.fontRendererObj.getStringWidth(s1);
-					this.drawString(this.fontRendererObj, s1, 3, 3, 0xFFFFFF99);
-				}
-				s1 = EaglercraftVersion.mainMenuStringH;
-				if (s1 != null) {
-					www = Math.max(www, this.fontRendererObj.getStringWidth(s1));
-					this.drawString(this.fontRendererObj, s1, 3, 13, 0xFFFFFF99);
-				}
-			}
-			if (EagRuntime.getConfiguration().isEnableSignatureBadge()) {
-				UpdateCertificate cert = UpdateService.getClientCertificate();
-				GlStateManager.scale(0.66667f, 0.66667f, 0.66667f);
-				if (cert != null) {
-					s1 = I18n.format("update.digitallySigned",
-							GuiUpdateVersionSlot.dateFmt.format(new Date(cert.sigTimestamp)));
-				} else {
-					s1 = I18n.format("update.signatureInvalid");
-				}
-				www = this.fontRendererObj.getStringWidth(s1) + 14;
-				drawRect((this.width * 2 - www) / 2, 0, (this.width * 2 - www) / 2 + www, 12, 0x33000000);
-				GlStateManager.color(1.0f, 1.0f, 1.0f, 1.0f);
-				this.drawString(this.fontRendererObj, s1, (this.width * 2 - www) / 2 + 12, 2,
-						cert != null ? 0xFFFFFF99 : 0xFFFF5555);
-				GlStateManager.scale(0.6f, 0.6f, 0.6f);
-				mc.getTextureManager().bindTexture(eaglerGuiTextures);
-				drawTexturedModalRect((int) ((this.width * 2 - www) / 2 / 0.6f) + 2, 1, cert != null ? 32 : 16, 0, 16,
-						16);
-			}
+			int www = this.fontRendererObj.getStringWidth(s1) + 14;
+			drawRect((this.width * 2 - www) / 2, 0, (this.width * 2 - www) / 2 + www, 12, 0x33000000);
+			GlStateManager.color(1.0f, 1.0f, 1.0f, 1.0f);
+			this.drawString(this.fontRendererObj, s1, (this.width * 2 - www) / 2 + 12, 2,
+					cert != null ? 0xFFFFFFFF : 0xFFFF5555);
+			GlStateManager.scale(0.6f, 0.6f, 0.6f);
+			mc.getTextureManager().bindTexture(eaglerGuiTextures);
+			drawTexturedModalRect((int) ((this.width * 2 - www) / 2 / 0.6f) + 2, 1, cert != null ? 32 : 16, 0, 16,
+					16);
 			GlStateManager.popMatrix();
 		}
 
@@ -695,9 +841,9 @@ public class GuiMainMenu extends GuiScreen implements GuiYesNoCallback {
 
 		if (i >= (this.width - w - 4) && i <= this.width && j >= 0 && j <= 9) {
 			Mouse.showCursor(EnumCursorType.HAND);
-			drawRect((this.width - w - 4), 0, this.width, 10, 0x55000099);
+			drawRect((this.width - w - 4), 0, this.width, 10, 0x55FFFFFF);
 		} else {
-			drawRect((this.width - w - 4), 0, this.width, 10, 0x55200000);
+			drawRect((this.width - w - 4), 0, this.width, 10, 0x55000000);
 		}
 
 		GlStateManager.pushMatrix();
@@ -708,12 +854,14 @@ public class GuiMainMenu extends GuiScreen implements GuiYesNoCallback {
 
 		this.updateCheckerOverlay.drawScreen(i, j, f);
 		super.drawScreen(i, j, f);
+
+		float fadeIn = (float) (System.currentTimeMillis() - menuOpenTime) / 600.0F;
+		if (fadeIn < 1.0F) {
+			int fadeAlpha = (int) ((1.0F - fadeIn) * 255.0F);
+			drawRect(0, 0, this.width, this.height, fadeAlpha << 24);
+		}
 	}
 
-	/**+
-	 * Called when the mouse is clicked. Args : mouseX, mouseY,
-	 * clickedButton
-	 */
 	protected void mouseClicked(int par1, int par2, int par3) {
 		if (par3 == 0) {
 			String lbl = "CREDITS.txt";

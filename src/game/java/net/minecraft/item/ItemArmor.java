@@ -77,7 +77,7 @@ public class ItemArmor extends Item {
 		}
 	};
 	public final int armorType;
-	public final int damageReduceAmount;
+	public int damageReduceAmount;
 	public final int renderIndex;
 	private final ItemArmor.ArmorMaterial material;
 

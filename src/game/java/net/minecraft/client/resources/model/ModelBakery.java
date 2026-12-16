@@ -412,6 +412,7 @@ public class ModelBakery {
 		this.variantNames.put(Item.getItemFromBlock(Blocks.oak_fence),
 				Lists.newArrayList(new String[] { "oak_fence" }));
 		this.variantNames.put(Items.oak_door, Lists.newArrayList(new String[] { "oak_door" }));
+		hylex.ModBow.addVariants(this.variantNames);
 		CustomItems.update();
 		CustomItems.loadModels(this);
 	}

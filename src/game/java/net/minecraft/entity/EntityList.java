@@ -17,6 +17,7 @@ import net.lax1dude.eaglercraft.v1_8.internal.EnumPlatformType;
 import net.lax1dude.eaglercraft.v1_8.log4j.LogManager;
 import net.lax1dude.eaglercraft.v1_8.log4j.Logger;
 import net.lax1dude.eaglercraft.v1_8.minecraft.EntityConstructor;
+import hylex.GeneratedMobs;
 import net.minecraft.entity.ai.EntityMinecartMobSpawner;
 import net.minecraft.entity.boss.EntityDragon;
 import net.minecraft.entity.boss.EntityWither;
@@ -159,6 +160,16 @@ public class EntityList {
 			int spotColor) {
 		addMapping(entityClass, entityConstructor, entityName, entityID);
 		entityEggs.put(entityID, new EntityList.EntityEggInfo(entityID, baseColor, spotColor));
+	}
+
+	/**
+	 * Hylex: registers a mob that comes from a mod jar (called by hylex.GeneratedMobs).
+	 * Ids must be 1..255 because the spawn packet sends the entity type as a byte.
+	 */
+	public static void registerModEntity(Class<? extends Entity> entityClass,
+			EntityConstructor<? extends Entity> entityConstructor, String entityName, int entityID, int baseColor,
+			int spotColor) {
+		addMapping(entityClass, entityConstructor, entityName, entityID, baseColor, spotColor);
 	}
 
 	/**+
@@ -400,6 +411,7 @@ public class EntityList {
 		addMapping(EntityRabbit.class, EntityRabbit::new, "Rabbit", 101, 10051392, 7555121);
 		addMapping(EntityVillager.class, EntityVillager::new, "Villager", 120, 5651507, 12422002);
 		addMapping(EntityEnderCrystal.class, EntityEnderCrystal::new, "EnderCrystal", 200);
+		GeneratedMobs.registerEntities(); // Hylex: mobs from the jars in hylex/mods
 	}
 
 	public static class EntityEggInfo {

@@ -1,5 +1,8 @@
 package net.minecraft.world.gen;
 
+import hylex.ModOres;
+import hylex.ModStructures;
+import hylex.ModBiomes;
 import java.util.List;
 import net.lax1dude.eaglercraft.v1_8.EaglercraftRandom;
 import net.minecraft.block.BlockFalling;
@@ -55,6 +58,7 @@ public class ChunkProviderEnd implements IChunkProvider {
 	public ChunkProviderEnd(World worldIn, long parLong1) {
 		this.endWorld = worldIn;
 		this.endRNG = new EaglercraftRandom(parLong1, !worldIn.getWorldInfo().isOldEaglercraftRandom());
+		ModBiomes.setDimensionSeed(2, parLong1); // Hylex: End biomes need the world seed
 		this.noiseGen1 = new NoiseGeneratorOctaves(this.endRNG, 16);
 		this.noiseGen2 = new NoiseGeneratorOctaves(this.endRNG, 16);
 		this.noiseGen3 = new NoiseGeneratorOctaves(this.endRNG, 8);
@@ -272,6 +276,8 @@ public class ChunkProviderEnd implements IChunkProvider {
 		BlockPos blockpos = new BlockPos(i * 16, 0, j * 16);
 		this.endWorld.getBiomeGenForCoords(blockpos.add(16, 0, 16)).decorate(this.endWorld, this.endWorld.rand,
 				blockpos);
+		ModOres.populate(this.endWorld, 2, i, j); // Hylex: ores from jars
+		ModStructures.populate(this.endWorld, 2, i, j); // Hylex: structures from jars
 		BlockFalling.fallInstantly = false;
 	}
 

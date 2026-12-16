@@ -1,5 +1,8 @@
 package net.minecraft.world.gen;
 
+import hylex.ModOres;
+import hylex.ModStructures;
+import hylex.ModTerrain;
 import java.util.List;
 import net.lax1dude.eaglercraft.v1_8.EaglercraftRandom;
 import net.minecraft.block.Block;
@@ -203,6 +206,8 @@ public class ChunkProviderGenerate implements IChunkProvider {
 		this.setBlocksInChunk(i, j, chunkprimer);
 		this.biomesForGeneration = this.worldObj.getWorldChunkManager().loadBlockGeneratorData(this.biomesForGeneration,
 				i * 16, j * 16, 16, 16);
+		ModTerrain.shape(this.worldObj, chunkprimer, i, j, this.biomesForGeneration); // Hylex: sky-island biomes
+		boolean mapFeatures = this.mapFeaturesEnabled && ModTerrain.allowStructures(this.biomesForGeneration[136]); // Hylex
 		this.replaceBlocksForBiome(i, j, chunkprimer, this.biomesForGeneration);
 		if (this.settings.useCaves) {
 			this.caveGenerator.generate(this, this.worldObj, i, j, chunkprimer);
@@ -212,23 +217,23 @@ public class ChunkProviderGenerate implements IChunkProvider {
 			this.ravineGenerator.generate(this, this.worldObj, i, j, chunkprimer);
 		}
 
-		if (this.settings.useMineShafts && this.mapFeaturesEnabled) {
+		if (this.settings.useMineShafts && mapFeatures) {
 			this.mineshaftGenerator.generate(this, this.worldObj, i, j, chunkprimer);
 		}
 
-		if (this.settings.useVillages && this.mapFeaturesEnabled) {
+		if (this.settings.useVillages && mapFeatures) {
 			this.villageGenerator.generate(this, this.worldObj, i, j, chunkprimer);
 		}
 
-		if (this.settings.useStrongholds && this.mapFeaturesEnabled) {
+		if (this.settings.useStrongholds && mapFeatures) {
 			this.strongholdGenerator.generate(this, this.worldObj, i, j, chunkprimer);
 		}
 
-		if (this.settings.useTemples && this.mapFeaturesEnabled) {
+		if (this.settings.useTemples && mapFeatures) {
 			this.scatteredFeatureGenerator.generate(this, this.worldObj, i, j, chunkprimer);
 		}
 
-		if (this.settings.useMonuments && this.mapFeaturesEnabled) {
+		if (this.settings.useMonuments && mapFeatures) {
 			this.oceanMonumentGenerator.generate(this, this.worldObj, i, j, chunkprimer);
 		}
 
@@ -364,41 +369,43 @@ public class ChunkProviderGenerate implements IChunkProvider {
 		int l = j * 16;
 		BlockPos blockpos = new BlockPos(k, 0, l);
 		BiomeGenBase biomegenbase = this.worldObj.getBiomeGenForCoords(blockpos.add(16, 0, 16));
+		boolean vanilla = ModTerrain.allowStructures(biomegenbase); // Hylex: no villages/lakes/dungeons in sky biomes
+		boolean mapFeatures = this.mapFeaturesEnabled && vanilla;
 		this.rand.setSeed(this.worldObj.getSeed());
 		long i1 = this.rand.nextLong() / 2L * 2L + 1L;
 		long j1 = this.rand.nextLong() / 2L * 2L + 1L;
 		this.rand.setSeed((long) i * i1 + (long) j * j1 ^ this.worldObj.getSeed());
 		boolean flag = false;
 		ChunkCoordIntPair chunkcoordintpair = new ChunkCoordIntPair(i, j);
-		if (this.settings.useMineShafts && this.mapFeaturesEnabled) {
+		if (this.settings.useMineShafts && mapFeatures) {
 			this.mineshaftGenerator.generateStructure(this.worldObj, this.rand, chunkcoordintpair);
 		}
 
-		if (this.settings.useVillages && this.mapFeaturesEnabled) {
+		if (this.settings.useVillages && mapFeatures) {
 			flag = this.villageGenerator.generateStructure(this.worldObj, this.rand, chunkcoordintpair);
 		}
 
-		if (this.settings.useStrongholds && this.mapFeaturesEnabled) {
+		if (this.settings.useStrongholds && mapFeatures) {
 			this.strongholdGenerator.generateStructure(this.worldObj, this.rand, chunkcoordintpair);
 		}
 
-		if (this.settings.useTemples && this.mapFeaturesEnabled) {
+		if (this.settings.useTemples && mapFeatures) {
 			this.scatteredFeatureGenerator.generateStructure(this.worldObj, this.rand, chunkcoordintpair);
 		}
 
-		if (this.settings.useMonuments && this.mapFeaturesEnabled) {
+		if (this.settings.useMonuments && mapFeatures) {
 			this.oceanMonumentGenerator.generateStructure(this.worldObj, this.rand, chunkcoordintpair);
 		}
 
 		if (biomegenbase != BiomeGenBase.desert && biomegenbase != BiomeGenBase.desertHills
-				&& this.settings.useWaterLakes && !flag && this.rand.nextInt(this.settings.waterLakeChance) == 0) {
+				&& this.settings.useWaterLakes && vanilla && !flag && this.rand.nextInt(this.settings.waterLakeChance) == 0) {
 			int k1 = this.rand.nextInt(16) + 8;
 			int l1 = this.rand.nextInt(256);
 			int i2 = this.rand.nextInt(16) + 8;
 			(new WorldGenLakes(Blocks.water)).generate(this.worldObj, this.rand, blockpos.add(k1, l1, i2));
 		}
 
-		if (!flag && this.rand.nextInt(this.settings.lavaLakeChance / 10) == 0 && this.settings.useLavaLakes) {
+		if (!flag && this.rand.nextInt(this.settings.lavaLakeChance / 10) == 0 && this.settings.useLavaLakes && vanilla) {
 			int k2 = this.rand.nextInt(16) + 8;
 			int j3 = this.rand.nextInt(this.rand.nextInt(248) + 8);
 			int i4 = this.rand.nextInt(16) + 8;
@@ -407,7 +414,7 @@ public class ChunkProviderGenerate implements IChunkProvider {
 			}
 		}
 
-		if (this.settings.useDungeons) {
+		if (this.settings.useDungeons && vanilla) {
 			for (int l2 = 0; l2 < this.settings.dungeonChance; ++l2) {
 				int k3 = this.rand.nextInt(16) + 8;
 				int j4 = this.rand.nextInt(256);
@@ -417,6 +424,8 @@ public class ChunkProviderGenerate implements IChunkProvider {
 		}
 
 		biomegenbase.decorate(this.worldObj, this.rand, new BlockPos(k, 0, l));
+		ModOres.populate(this.worldObj, this.worldObj.provider.getDimensionId(), i, j); // Hylex: ores from jars
+		ModStructures.populate(this.worldObj, this.worldObj.provider.getDimensionId(), i, j); // Hylex: structures from jars
 		SpawnerAnimals.performWorldGenSpawning(this.worldObj, biomegenbase, k + 8, l + 8, 16, 16, this.rand);
 		blockpos = blockpos.add(8, 0, 8);
 

@@ -313,9 +313,6 @@ public class GuiPageButtonList extends GuiListExtended {
 		}
 	}
 
-	/**+
-	 * Gets the IGuiListEntry object for the given index
-	 */
 	public GuiPageButtonList.GuiEntry getListEntry(int i) {
 		return (GuiPageButtonList.GuiEntry) this.field_178074_u.get(i);
 	}
@@ -324,9 +321,6 @@ public class GuiPageButtonList extends GuiListExtended {
 		return this.field_178074_u.size();
 	}
 
-	/**+
-	 * Gets the width of the list
-	 */
 	public int getListWidth() {
 		return 400;
 	}
@@ -416,7 +410,7 @@ public class GuiPageButtonList extends GuiListExtended {
 		private void func_178024_a(GuiButton parGuiButton, int parInt1, int parInt2, int parInt3, boolean parFlag) {
 			parGuiButton.yPosition = parInt1;
 			if (!parFlag) {
-				parGuiButton.drawButton(this.field_178031_a, parInt2, parInt3);
+				GuiTheme.drawAny(parGuiButton, this.field_178031_a, parInt2, parInt3);
 			}
 
 		}

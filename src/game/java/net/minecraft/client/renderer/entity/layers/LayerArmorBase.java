@@ -239,7 +239,7 @@ public abstract class LayerArmorBase<T extends ModelBase> implements LayerRender
 
 	private ResourceLocation getArmorResource(ItemArmor parItemArmor, boolean parFlag, String parString1) {
 		String s = HString.format("textures/models/armor/%s_layer_%d%s.png",
-				new Object[] { parItemArmor.getArmorMaterial().getName(), Integer.valueOf(parFlag ? 2 : 1),
+				new Object[] { hylex.ModArmor.textureName(parItemArmor), Integer.valueOf(parFlag ? 2 : 1),
 						parString1 == null ? "" : HString.format("_%s", new Object[] { parString1 }) });
 		ResourceLocation resourcelocation = (ResourceLocation) ARMOR_TEXTURE_RES_MAP.get(s);
 		if (resourcelocation == null) {

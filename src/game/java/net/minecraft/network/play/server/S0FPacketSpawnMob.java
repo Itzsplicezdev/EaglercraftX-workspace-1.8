@@ -13,12 +13,12 @@ import net.minecraft.util.MathHelper;
 
 /**+
  * This portion of EaglercraftX contains deobfuscated Minecraft 1.8 source code.
- * 
+ *
  * Minecraft 1.8.8 bytecode is (c) 2015 Mojang AB. "Do not distribute!"
  * Mod Coder Pack v9.18 deobfuscation configs are (c) Copyright by the MCP Team
- * 
+ *
  * EaglercraftX 1.8 patch files (c) 2022-2025 lax1dude, ayunami2000. All Rights Reserved.
- * 
+ *
  * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
  * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
  * WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED.
@@ -29,7 +29,7 @@ import net.minecraft.util.MathHelper;
  * WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
  * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
  * POSSIBILITY OF SUCH DAMAGE.
- * 
+ *
  */
 public class S0FPacketSpawnMob implements Packet<INetHandlerPlayClient> {
 	private int entityId;
@@ -51,7 +51,7 @@ public class S0FPacketSpawnMob implements Packet<INetHandlerPlayClient> {
 
 	public S0FPacketSpawnMob(EntityLivingBase entityIn) {
 		this.entityId = entityIn.getEntityId();
-		this.type = (byte) EntityList.getEntityID(entityIn);
+		this.type = EntityList.getEntityID(entityIn);
 		this.x = MathHelper.floor_double(entityIn.posX * 32.0D);
 		this.y = MathHelper.floor_double(entityIn.posY * 32.0D);
 		this.z = MathHelper.floor_double(entityIn.posZ * 32.0D);
@@ -92,12 +92,9 @@ public class S0FPacketSpawnMob implements Packet<INetHandlerPlayClient> {
 		this.field_149043_l = entityIn.getDataWatcher();
 	}
 
-	/**+
-	 * Reads the raw packet data from the data stream.
-	 */
 	public void readPacketData(PacketBuffer parPacketBuffer) throws IOException {
 		this.entityId = parPacketBuffer.readVarIntFromBuffer();
-		this.type = parPacketBuffer.readByte() & 255;
+		this.type = parPacketBuffer.readVarIntFromBuffer();
 		this.x = parPacketBuffer.readInt();
 		this.y = parPacketBuffer.readInt();
 		this.z = parPacketBuffer.readInt();
@@ -110,12 +107,9 @@ public class S0FPacketSpawnMob implements Packet<INetHandlerPlayClient> {
 		this.watcher = DataWatcher.readWatchedListFromPacketBuffer(parPacketBuffer);
 	}
 
-	/**+
-	 * Writes the raw packet data to the data stream.
-	 */
 	public void writePacketData(PacketBuffer parPacketBuffer) throws IOException {
 		parPacketBuffer.writeVarIntToBuffer(this.entityId);
-		parPacketBuffer.writeByte(this.type & 255);
+		parPacketBuffer.writeVarIntToBuffer(this.type);
 		parPacketBuffer.writeInt(this.x);
 		parPacketBuffer.writeInt(this.y);
 		parPacketBuffer.writeInt(this.z);
@@ -128,9 +122,6 @@ public class S0FPacketSpawnMob implements Packet<INetHandlerPlayClient> {
 		this.field_149043_l.writeTo(parPacketBuffer);
 	}
 
-	/**+
-	 * Passes this Packet on to the NetHandler for processing.
-	 */
 	public void processPacket(INetHandlerPlayClient inethandlerplayclient) {
 		inethandlerplayclient.handleSpawnMob(this);
 	}

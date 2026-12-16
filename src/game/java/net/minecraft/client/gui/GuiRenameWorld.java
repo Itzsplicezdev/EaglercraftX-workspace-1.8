@@ -46,18 +46,10 @@ public class GuiRenameWorld extends GuiScreen {
 		this.duplicate = duplicate;
 	}
 
-	/**+
-	 * Called from the main game loop to update the screen.
-	 */
 	public void updateScreen() {
 		this.field_146583_f.updateCursorCounter();
 	}
 
-	/**+
-	 * Adds the buttons (and other controls) to the screen in
-	 * question. Called when the GUI is displayed and when the
-	 * window resizes, the buttonList is cleared beforehand.
-	 */
 	public void initGui() {
 		Keyboard.enableRepeatEvents(true);
 		this.buttonList.clear();
@@ -76,18 +68,10 @@ public class GuiRenameWorld extends GuiScreen {
 		this.field_146583_f.setText(s);
 	}
 
-	/**+
-	 * Called when the screen is unloaded. Used to disable keyboard
-	 * repeat events
-	 */
 	public void onGuiClosed() {
 		Keyboard.enableRepeatEvents(false);
 	}
 
-	/**+
-	 * Called by the controls from the buttonList when activated.
-	 * (Mouse pressed for buttons)
-	 */
 	protected void actionPerformed(GuiButton parGuiButton) {
 		if (parGuiButton.enabled) {
 			if (parGuiButton.id == 1) {
@@ -109,12 +93,6 @@ public class GuiRenameWorld extends GuiScreen {
 		}
 	}
 
-	/**+
-	 * Fired when a key is typed (except F11 which toggles full
-	 * screen). This is the equivalent of
-	 * KeyListener.keyTyped(KeyEvent e). Args : character (character
-	 * on the key), keyCode (lwjgl Keyboard key code)
-	 */
 	protected void keyTyped(char parChar1, int parInt1) {
 		this.field_146583_f.textboxKeyTyped(parChar1, parInt1);
 		((GuiButton) this.buttonList.get(0)).enabled = this.field_146583_f.getText().trim().length() > 0;
@@ -124,26 +102,18 @@ public class GuiRenameWorld extends GuiScreen {
 
 	}
 
-	/**+
-	 * Called when the mouse is clicked. Args : mouseX, mouseY,
-	 * clickedButton
-	 */
 	protected void mouseClicked(int parInt1, int parInt2, int parInt3) {
 		super.mouseClicked(parInt1, parInt2, parInt3);
 		this.field_146583_f.mouseClicked(parInt1, parInt2, parInt3);
 	}
 
-	/**+
-	 * Draws the screen and all the components in it. Args : mouseX,
-	 * mouseY, renderPartialTicks
-	 */
 	public void drawScreen(int i, int j, float f) {
 		this.drawDefaultBackground();
-		this.drawCenteredString(this.fontRendererObj,
-				I18n.format(duplicate ? "selectWorld.duplicate" : "selectWorld.renameTitle", new Object[0]),
-				this.width / 2, 20, 16777215);
+		GuiTheme.drawPanel(this.width / 2 - 112, 38, this.width / 2 + 112, 90);
+		GuiTheme.drawTitle(this, I18n.format(duplicate ? "selectWorld.duplicate" : "selectWorld.renameTitle",
+				new Object[0]), this.width / 2, 16);
 		this.drawString(this.fontRendererObj, I18n.format("selectWorld.enterName", new Object[0]), this.width / 2 - 100,
-				47, 10526880);
+				47, GuiTheme.MUTED);
 		this.field_146583_f.drawTextBox();
 		super.drawScreen(i, j, f);
 	}

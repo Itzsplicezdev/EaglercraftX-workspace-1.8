@@ -45,7 +45,6 @@ public class ServerSelectionList extends GuiListExtended {
 		this.serverListEntryLAN = new ServerListEntryNormal(owner, null) {
 			@Override
 			public void drawEntry(int i, int j, int k, int l, int var5, int i1, int j1, boolean flag) {
-				//
 			}
 
 			@Override
@@ -58,9 +57,6 @@ public class ServerSelectionList extends GuiListExtended {
 		};
 	}
 
-	/**+
-	 * Gets the IGuiListEntry object for the given index
-	 */
 	public GuiListExtended.IGuiListEntry getListEntry(int i) {
 		if (i < getOrigSize()) {
 			return (GuiListExtended.IGuiListEntry) this.field_148198_l.get(i);
@@ -80,9 +76,6 @@ public class ServerSelectionList extends GuiListExtended {
 		this.selectedSlotIndex = selectedSlotIndexIn;
 	}
 
-	/**+
-	 * Returns true if the element passed in is currently selected
-	 */
 	protected boolean isSelected(int i) {
 		return i == this.selectedSlotIndex;
 	}
@@ -104,9 +97,6 @@ public class ServerSelectionList extends GuiListExtended {
 		return super.getScrollBarX() + 30;
 	}
 
-	/**+
-	 * Gets the width of the list
-	 */
 	public int getListWidth() {
 		return super.getListWidth() + 85;
 	}
@@ -129,15 +119,17 @@ public class ServerSelectionList extends GuiListExtended {
 
 	private void func_77248_b(int par1, int par2, int par3, int par4) {
 		LANServerList.LanServer var6 = GuiMultiplayer.getLanServerList().getServer(par1 - getOrigSize());
-		this.owner.drawString(this.owner.fontRendererObj, I18n.format("lanServer.title"), par2 + 2, par3 + 1, 16777215);
-		this.owner.drawString(this.owner.fontRendererObj, var6.getLanServerMotd(), par2 + 2, par3 + 12, 8421504);
+		this.owner.drawString(this.owner.fontRendererObj, I18n.format("lanServer.title"), par2 + 2, par3 + 1,
+				0xFFFFFFFF);
+		this.owner.drawString(this.owner.fontRendererObj, var6.getLanServerMotd(), par2 + 2, par3 + 12,
+				GuiTheme.MUTED);
 
 		if (this.owner.mc.gameSettings.hideServerAddress) {
 			this.owner.drawString(this.owner.fontRendererObj, I18n.format("selectServer.hiddenAddress"), par2 + 2,
-					par3 + 12 + 11, 3158064);
+					par3 + 12 + 11, GuiTheme.DIM);
 		} else {
 			this.owner.drawString(this.owner.fontRendererObj, var6.getLanServerCode(), par2 + 2, par3 + 12 + 11,
-					0x558822);
+					GuiTheme.LIGHT);
 		}
 	}
 
@@ -146,12 +138,12 @@ public class ServerSelectionList extends GuiListExtended {
 			return;
 		if (RelayManager.relayManager.count() == 0) {
 			this.owner.drawCenteredString(this.owner.fontRendererObj, I18n.format("noRelay.noRelay1"),
-					this.owner.width / 2, par3 + 6, 16777215);
+					this.owner.width / 2, par3 + 6, 0xFFFFFFFF);
 			this.owner.drawCenteredString(this.owner.fontRendererObj, I18n.format("noRelay.noRelay2"),
-					this.owner.width / 2, par3 + 18, 0xFFAAAAAA);
+					this.owner.width / 2, par3 + 18, GuiTheme.MUTED);
 		} else {
 			this.owner.drawCenteredString(this.owner.fontRendererObj, I18n.format("lanServer.scanning"),
-					this.owner.width / 2, par3 + 6, 16777215);
+					this.owner.width / 2, par3 + 6, 0xFFFFFFFF);
 			String var6;
 
 			switch (this.owner.ticksOpened / 3 % 4) {
@@ -169,7 +161,8 @@ public class ServerSelectionList extends GuiListExtended {
 				var6 = "o o O";
 			}
 
-			this.owner.drawCenteredString(this.owner.fontRendererObj, var6, this.owner.width / 2, par3 + 18, 8421504);
+			this.owner.drawCenteredString(this.owner.fontRendererObj, var6, this.owner.width / 2, par3 + 18,
+					GuiTheme.MUTED);
 		}
 	}
 }

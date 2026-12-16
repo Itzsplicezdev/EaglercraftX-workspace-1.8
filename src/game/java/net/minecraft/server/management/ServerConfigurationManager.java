@@ -526,6 +526,9 @@ public abstract class ServerConfigurationManager {
 	 */
 	public void transferEntityToWorld(Entity entityIn, int parInt1, WorldServer parWorldServer,
 			WorldServer parWorldServer2) {
+		if (hylex.ModDimensions.transfer(entityIn, parInt1, entityIn.dimension, parWorldServer, parWorldServer2)) {
+			return; // Hylex: a custom dimension is involved, it did the whole transfer
+		}
 		double d0 = entityIn.posX;
 		double d1 = entityIn.posZ;
 		double d2 = 8.0D;

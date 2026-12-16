@@ -58,9 +58,6 @@ public class GuiOptionsRowList extends GuiListExtended {
 		}
 	}
 
-	/**+
-	 * Gets the IGuiListEntry object for the given index
-	 */
 	public GuiOptionsRowList.Row getListEntry(int i) {
 		return (GuiOptionsRowList.Row) this.field_148184_k.get(i);
 	}
@@ -69,9 +66,6 @@ public class GuiOptionsRowList extends GuiListExtended {
 		return this.field_148184_k.size();
 	}
 
-	/**+
-	 * Gets the width of the list
-	 */
 	public int getListWidth() {
 		return 400;
 	}
@@ -93,12 +87,12 @@ public class GuiOptionsRowList extends GuiListExtended {
 		public void drawEntry(int var1, int var2, int i, int var4, int var5, int j, int k, boolean var8) {
 			if (this.field_148323_b != null) {
 				this.field_148323_b.yPosition = i;
-				this.field_148323_b.drawButton(this.field_148325_a, j, k);
+				GuiTheme.drawAny(this.field_148323_b, this.field_148325_a, j, k);
 			}
 
 			if (this.field_148324_c != null) {
 				this.field_148324_c.yPosition = i;
-				this.field_148324_c.drawButton(this.field_148325_a, j, k);
+				GuiTheme.drawAny(this.field_148324_c, this.field_148325_a, j, k);
 			}
 
 		}

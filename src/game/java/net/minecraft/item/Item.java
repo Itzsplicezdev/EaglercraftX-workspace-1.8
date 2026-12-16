@@ -48,12 +48,12 @@ import net.minecraft.world.World;
 
 /**+
  * This portion of EaglercraftX contains deobfuscated Minecraft 1.8 source code.
- * 
+ *
  * Minecraft 1.8.8 bytecode is (c) 2015 Mojang AB. "Do not distribute!"
  * Mod Coder Pack v9.18 deobfuscation configs are (c) Copyright by the MCP Team
- * 
+ *
  * EaglercraftX 1.8 patch files (c) 2022-2025 lax1dude, ayunami2000. All Rights Reserved.
- * 
+ *
  * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
  * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
  * WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED.
@@ -64,7 +64,7 @@ import net.minecraft.world.World;
  * WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
  * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
  * POSSIBILITY OF SUCH DAMAGE.
- * 
+ *
  */
 public class Item {
 	public static final RegistryNamespaced<ResourceLocation, Item> itemRegistry = new RegistryNamespaced();
@@ -72,13 +72,7 @@ public class Item {
 	protected static final EaglercraftUUID itemModifierUUID = EaglercraftUUID
 			.fromString("CB3F55D3-645C-4F38-A497-9C13A33DB5CF");
 	private CreativeTabs tabToDisplayOn;
-	/**+
-	 * The RNG used by the Item subclasses.
-	 */
 	protected static EaglercraftRandom itemRand = new EaglercraftRandom();
-	/**+
-	 * Maximum size of the stack.
-	 */
 	protected int maxStackSize = 64;
 	private int maxDamage;
 	protected boolean bFull3D;
@@ -99,11 +93,6 @@ public class Item {
 		return (Item) BLOCK_TO_ITEM.get(blockIn);
 	}
 
-	/**+
-	 * Tries to get an Item by it's name (e.g. minecraft:apple) or a
-	 * String representation of a numerical ID. If both fail, null
-	 * is returned.
-	 */
 	public static Item getByNameOrId(String id) {
 		Item item = (Item) itemRegistry.getObject(new ResourceLocation(id));
 		if (item == null) {
@@ -117,10 +106,6 @@ public class Item {
 		return item;
 	}
 
-	/**+
-	 * Called when an ItemStack with NBT data is read to potentially
-	 * that ItemStack's NBT data
-	 */
 	public boolean updateItemStackNBT(NBTTagCompound var1) {
 		return false;
 	}
@@ -130,9 +115,6 @@ public class Item {
 		return this;
 	}
 
-	/**+
-	 * Called when a Block is right-clicked with this Item
-	 */
 	public boolean onItemUse(ItemStack var1, EntityPlayer var2, World var3, BlockPos var4, EnumFacing var5, float var6,
 			float var7, float var8) {
 		return false;
@@ -142,36 +124,18 @@ public class Item {
 		return 1.0F;
 	}
 
-	/**+
-	 * Called whenever this item is equipped and the right mouse
-	 * button is pressed. Args: itemStack, world, entityPlayer
-	 */
 	public ItemStack onItemRightClick(ItemStack itemstack, World var2, EntityPlayer var3) {
 		return itemstack;
 	}
 
-	/**+
-	 * Called when the player finishes using this Item (E.g.
-	 * finishes eating.). Not called when the player stops using the
-	 * Item before the action is complete.
-	 */
 	public ItemStack onItemUseFinish(ItemStack itemstack, World var2, EntityPlayer var3) {
 		return itemstack;
 	}
 
-	/**+
-	 * Returns the maximum size of the stack for a specific item.
-	 * *Isn't this more a Set than a Get?*
-	 */
 	public int getItemStackLimit() {
 		return this.maxStackSize;
 	}
 
-	/**+
-	 * Converts the given ItemStack damage value into a metadata
-	 * value to be placed in the world when this Item is placed as a
-	 * Block (mostly used with ItemBlocks).
-	 */
 	public int getMetadata(int var1) {
 		return 0;
 	}
@@ -185,16 +149,10 @@ public class Item {
 		return this;
 	}
 
-	/**+
-	 * Returns the maximum damage an item can take.
-	 */
 	public int getMaxDamage() {
 		return this.maxDamage;
 	}
 
-	/**+
-	 * set max damage of an Item
-	 */
 	protected Item setMaxDamage(int maxDamageIn) {
 		this.maxDamage = maxDamageIn;
 		return this;
@@ -204,90 +162,49 @@ public class Item {
 		return this.maxDamage > 0 && !this.hasSubtypes;
 	}
 
-	/**+
-	 * Current implementations of this method in child classes do
-	 * not use the entry argument beside ev. They just raise the
-	 * damage on the stack.
-	 */
 	public boolean hitEntity(ItemStack var1, EntityLivingBase var2, EntityLivingBase var3) {
 		return false;
 	}
 
-	/**+
-	 * Called when a Block is destroyed using this Item. Return true
-	 * to trigger the "Use Item" statistic.
-	 */
 	public boolean onBlockDestroyed(ItemStack var1, World var2, Block var3, BlockPos var4, EntityLivingBase var5) {
 		return false;
 	}
 
-	/**+
-	 * Check whether this Item can harvest the given Block
-	 */
 	public boolean canHarvestBlock(Block var1) {
 		return false;
 	}
 
-	/**+
-	 * Returns true if the item can be used on the given entity,
-	 * e.g. shears on sheep.
-	 */
 	public boolean itemInteractionForEntity(ItemStack var1, EntityPlayer var2, EntityLivingBase var3) {
 		return false;
 	}
 
-	/**+
-	 * Sets bFull3D to True and return the object.
-	 */
 	public Item setFull3D() {
 		this.bFull3D = true;
 		return this;
 	}
 
-	/**+
-	 * Returns True is the item is renderer in full 3D when hold.
-	 */
 	public boolean isFull3D() {
 		return this.bFull3D;
 	}
 
-	/**+
-	 * Returns true if this item should be rotated by 180 degrees
-	 * around the Y axis when being held in an entities hands.
-	 */
 	public boolean shouldRotateAroundWhenRendering() {
 		return false;
 	}
 
-	/**+
-	 * Sets the unlocalized name of this item to the string passed
-	 * as the parameter, prefixed by "item."
-	 */
 	public Item setUnlocalizedName(String s) {
 		this.unlocalizedName = s;
 		return this;
 	}
 
-	/**+
-	 * Translates the unlocalized name of this item, but without the
-	 * .name suffix, so the translation fails and the unlocalized
-	 * name itself is returned.
-	 */
 	public String getUnlocalizedNameInefficiently(ItemStack stack) {
 		String s = this.getUnlocalizedName(stack);
 		return s == null ? "" : StatCollector.translateToLocal(s);
 	}
 
-	/**+
-	 * Returns the unlocalized name of this item.
-	 */
 	public String getUnlocalizedName() {
 		return "item." + this.unlocalizedName;
 	}
 
-	/**+
-	 * Returns the unlocalized name of this item.
-	 */
 	public String getUnlocalizedName(ItemStack var1) {
 		return "item." + this.unlocalizedName;
 	}
@@ -297,10 +214,6 @@ public class Item {
 		return this;
 	}
 
-	/**+
-	 * If this function returns true (or the item is damageable),
-	 * the ItemStack's NBT tag will be sent to the client.
-	 */
 	public boolean getShareTag() {
 		return true;
 	}
@@ -309,10 +222,6 @@ public class Item {
 		return this.containerItem;
 	}
 
-	/**+
-	 * True if this Item has a container item (a.k.a. crafting
-	 * result)
-	 */
 	public boolean hasContainerItem() {
 		return this.containerItem != null;
 	}
@@ -321,54 +230,27 @@ public class Item {
 		return 16777215;
 	}
 
-	/**+
-	 * Called each tick as long the item is on a player inventory.
-	 * Uses by maps to check if is on a player hand and update it's
-	 * contents.
-	 */
 	public void onUpdate(ItemStack var1, World var2, Entity var3, int var4, boolean var5) {
 	}
 
-	/**+
-	 * Called when item is crafted/smelted. Used only by maps so
-	 * far.
-	 */
 	public void onCreated(ItemStack var1, World var2, EntityPlayer var3) {
 	}
 
-	/**+
-	 * false for all Items except sub-classes of ItemMapBase
-	 */
 	public boolean isMap() {
 		return false;
 	}
 
-	/**+
-	 * returns the action that specifies what animation to play when
-	 * the items is being used
-	 */
 	public EnumAction getItemUseAction(ItemStack var1) {
 		return EnumAction.NONE;
 	}
 
-	/**+
-	 * How long it takes to use or consume an item
-	 */
 	public int getMaxItemUseDuration(ItemStack var1) {
 		return 0;
 	}
 
-	/**+
-	 * Called when the player stops using an Item (stops holding the
-	 * right mouse button).
-	 */
 	public void onPlayerStoppedUsing(ItemStack var1, World var2, EntityPlayer var3, int var4) {
 	}
 
-	/**+
-	 * Sets the string representing this item's effect on a potion
-	 * when used as an ingredient.
-	 */
 	protected Item setPotionEffect(String potionEffect) {
 		this.potionEffect = potionEffect;
 		return this;
@@ -382,14 +264,14 @@ public class Item {
 		return this.getPotionEffect(stack) != null;
 	}
 
-	/**+
-	 * allows items to add custom lines of information to the
-	 * mouseover description
-	 */
 	public void addInformation(ItemStack var1, EntityPlayer var2, List<String> var3, boolean var4) {
 	}
 
 	public String getItemStackDisplayName(ItemStack itemstack) {
+		String hylexName = hylex.ModNames.item(this);
+		if (hylexName != null) {
+			return hylexName;
+		}
 		return ("" + StatCollector.translateToLocal(this.getUnlocalizedNameInefficiently(itemstack) + ".name")).trim();
 	}
 
@@ -397,16 +279,10 @@ public class Item {
 		return itemstack.isItemEnchanted();
 	}
 
-	/**+
-	 * Return an item rarity from EnumRarity
-	 */
 	public EnumRarity getRarity(ItemStack itemstack) {
 		return itemstack.isItemEnchanted() ? EnumRarity.RARE : EnumRarity.COMMON;
 	}
 
-	/**+
-	 * Checks isDamagable and if it cannot be stacked
-	 */
 	public boolean isItemTool(ItemStack var1) {
 		return this.getItemStackLimit() == 1 && this.isDamageable();
 	}
@@ -430,49 +306,27 @@ public class Item {
 		return worldIn.rayTraceBlocks(vec3, vec31, useLiquids, !useLiquids, false);
 	}
 
-	/**+
-	 * Return the enchantability factor of the item, most of the
-	 * time is based on material.
-	 */
 	public int getItemEnchantability() {
 		return 0;
 	}
 
-	/**+
-	 * returns a list of items with the same ID, but different meta
-	 * (eg: dye returns 16 items)
-	 */
 	public void getSubItems(Item item, CreativeTabs var2, List<ItemStack> list) {
 		list.add(new ItemStack(item, 1, 0));
 	}
 
-	/**+
-	 * gets the CreativeTab this item is displayed on
-	 */
 	public CreativeTabs getCreativeTab() {
 		return this.tabToDisplayOn;
 	}
 
-	/**+
-	 * returns this;
-	 */
 	public Item setCreativeTab(CreativeTabs tab) {
 		this.tabToDisplayOn = tab;
 		return this;
 	}
 
-	/**+
-	 * Returns true if players can use this item to affect the world
-	 * (e.g. placing blocks, placing ender eyes in portal) when not
-	 * in creative
-	 */
 	public boolean canItemEditBlocks() {
 		return false;
 	}
 
-	/**+
-	 * Return whether this item is repairable in an anvil.
-	 */
 	public boolean getIsRepairable(ItemStack var1, ItemStack var2) {
 		return false;
 	}
@@ -1041,18 +895,22 @@ public class Item {
 		registerItem(2265, (String) "record_ward", (new ItemRecord("ward")).setUnlocalizedName("record"));
 		registerItem(2266, (String) "record_11", (new ItemRecord("11")).setUnlocalizedName("record"));
 		registerItem(2267, (String) "record_wait", (new ItemRecord("wait")).setUnlocalizedName("record"));
+
+		hylex.GeneratedItems.registerAll();
 	}
 
-	/**+
-	 * Register the given Item as the ItemBlock for the given Block.
-	 */
+	public static void registerModItem(int id, String name, Item item) {
+		registerItem(id, (String) name, item);
+	}
+
+	public static void registerModItemBlock(Block blockIn, Item itemIn) {
+		registerItemBlock(blockIn, itemIn);
+	}
+
 	private static void registerItemBlock(Block blockIn) {
 		registerItemBlock(blockIn, new ItemBlock(blockIn));
 	}
 
-	/**+
-	 * Register the given Item as the ItemBlock for the given Block.
-	 */
 	protected static void registerItemBlock(Block blockIn, Item itemIn) {
 		registerItem(Block.getIdFromBlock(blockIn), (ResourceLocation) Block.blockRegistry.getNameForObject(blockIn),
 				itemIn);
@@ -1119,10 +977,6 @@ public class Item {
 	}
 
 	public boolean shouldUseOnTouchEagler(ItemStack itemStack) {
-		/**+
-		 * returns the action that specifies what animation to play when
-		 * the items is being used
-		 */
 		return getItemUseAction(itemStack) != EnumAction.NONE;
 	}
 }

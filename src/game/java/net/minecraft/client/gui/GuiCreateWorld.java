@@ -59,10 +59,6 @@ public class GuiCreateWorld extends GuiScreen {
 	private String field_146330_J;
 	private int selectedIndex;
 	public String chunkProviderSettingsJson = "";
-	/**+
-	 * These filenames are known to be restricted on one or more
-	 * OS's.
-	 */
 	private static final String[] disallowedFilenames = new String[] { "CON", "COM", "PRN", "AUX", "CLOCK$", "NUL",
 			"COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8", "COM9", "LPT1", "LPT2", "LPT3", "LPT4",
 			"LPT5", "LPT6", "LPT7", "LPT8", "LPT9" };
@@ -73,19 +69,11 @@ public class GuiCreateWorld extends GuiScreen {
 		this.field_146330_J = I18n.format("selectWorld.newWorld", new Object[0]);
 	}
 
-	/**+
-	 * Called from the main game loop to update the screen.
-	 */
 	public void updateScreen() {
 		this.field_146333_g.updateCursorCounter();
 		this.field_146335_h.updateCursorCounter();
 	}
 
-	/**+
-	 * Adds the buttons (and other controls) to the screen in
-	 * question. Called when the GUI is displayed and when the
-	 * window resizes, the buttonList is cleared beforehand.
-	 */
 	public void initGui() {
 		Keyboard.enableRepeatEvents(true);
 		this.buttonList.clear();
@@ -188,18 +176,10 @@ public class GuiCreateWorld extends GuiScreen {
 		return parString1;
 	}
 
-	/**+
-	 * Called when the screen is unloaded. Used to disable keyboard
-	 * repeat events
-	 */
 	public void onGuiClosed() {
 		Keyboard.enableRepeatEvents(false);
 	}
 
-	/**+
-	 * Called by the controls from the buttonList when activated.
-	 * (Mouse pressed for buttons)
-	 */
 	protected void actionPerformed(GuiButton parGuiButton) {
 		if (parGuiButton.enabled) {
 			if (parGuiButton.id == 1) {
@@ -366,12 +346,6 @@ public class GuiCreateWorld extends GuiScreen {
 
 	}
 
-	/**+
-	 * Fired when a key is typed (except F11 which toggles full
-	 * screen). This is the equivalent of
-	 * KeyListener.keyTyped(KeyEvent e). Args : character (character
-	 * on the key), keyCode (lwjgl Keyboard key code)
-	 */
 	protected void keyTyped(char parChar1, int parInt1) {
 		if (this.field_146333_g.isFocused() && !this.field_146344_y) {
 			this.field_146333_g.textboxKeyTyped(parChar1, parInt1);
@@ -389,10 +363,6 @@ public class GuiCreateWorld extends GuiScreen {
 		this.func_146314_g();
 	}
 
-	/**+
-	 * Called when the mouse is clicked. Args : mouseX, mouseY,
-	 * clickedButton
-	 */
 	protected void mouseClicked(int parInt1, int parInt2, int parInt3) {
 		super.mouseClicked(parInt1, parInt2, parInt3);
 		if (this.field_146344_y) {
@@ -403,28 +373,24 @@ public class GuiCreateWorld extends GuiScreen {
 
 	}
 
-	/**+
-	 * Draws the screen and all the components in it. Args : mouseX,
-	 * mouseY, renderPartialTicks
-	 */
 	public void drawScreen(int i, int j, float f) {
 		this.drawDefaultBackground();
-		this.drawCenteredString(this.fontRendererObj, I18n.format("selectWorld.create", new Object[0]), this.width / 2,
-				20, -1);
+		GuiTheme.drawPanel(this.width / 2 - 165, 38, this.width / 2 + 165, this.height - 38);
+		GuiTheme.drawTitle(this, I18n.format("selectWorld.create", new Object[0]), this.width / 2, 16);
 		if (this.field_146344_y) {
 			this.drawString(this.fontRendererObj, I18n.format("selectWorld.enterSeed", new Object[0]),
-					this.width / 2 - 100, 47, -6250336);
+					this.width / 2 - 100, 47, GuiTheme.MUTED);
 			this.drawString(this.fontRendererObj, I18n.format(
 					StringUtils.isNotEmpty(field_146335_h.text) ? "createWorld.seedNote" : "selectWorld.seedInfo",
-					new Object[0]), this.width / 2 - 100, 85, -6250336);
+					new Object[0]), this.width / 2 - 100, 85, GuiTheme.MUTED);
 			if (this.btnMapFeatures.visible) {
 				this.drawString(this.fontRendererObj, I18n.format("selectWorld.mapFeatures.info", new Object[0]),
-						this.width / 2 - 150, 122, -6250336);
+						this.width / 2 - 150, 122, GuiTheme.MUTED);
 			}
 
 			if (this.btnAllowCommands.visible) {
 				this.drawString(this.fontRendererObj, I18n.format("selectWorld.allowCommands.info", new Object[0]),
-						this.width / 2 - 150, 172, -6250336);
+						this.width / 2 - 150, 172, GuiTheme.MUTED);
 			}
 
 			this.field_146335_h.drawTextBox();
@@ -432,17 +398,17 @@ public class GuiCreateWorld extends GuiScreen {
 				this.fontRendererObj.drawSplitString(
 						I18n.format(WorldType.worldTypes[this.selectedIndex].func_151359_c(), new Object[0]),
 						this.btnMapType.xPosition + 2, this.btnMapType.yPosition + 22, this.btnMapType.getButtonWidth(),
-						10526880);
+						0xFFB4B4B4);
 			}
 		} else {
 			this.drawString(this.fontRendererObj, I18n.format("selectWorld.enterName", new Object[0]),
-					this.width / 2 - 100, 47, -6250336);
+					this.width / 2 - 100, 47, GuiTheme.MUTED);
 			this.drawString(this.fontRendererObj,
 					I18n.format("selectWorld.resultFolder", new Object[0]) + " " + this.field_146336_i,
-					this.width / 2 - 100, 85, -6250336);
+					this.width / 2 - 100, 85, GuiTheme.MUTED);
 			this.field_146333_g.drawTextBox();
-			this.drawString(this.fontRendererObj, this.field_146323_G, this.width / 2 - 100, 137, -6250336);
-			this.drawString(this.fontRendererObj, this.field_146328_H, this.width / 2 - 100, 149, -6250336);
+			this.drawString(this.fontRendererObj, this.field_146323_G, this.width / 2 - 100, 137, GuiTheme.MUTED);
+			this.drawString(this.fontRendererObj, this.field_146328_H, this.width / 2 - 100, 149, GuiTheme.MUTED);
 		}
 
 		super.drawScreen(i, j, f);

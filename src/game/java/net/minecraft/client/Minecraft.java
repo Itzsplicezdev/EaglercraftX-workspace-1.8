@@ -203,12 +203,12 @@ import net.optifine.Config;
 
 /**+
  * This portion of EaglercraftX contains deobfuscated Minecraft 1.8 source code.
- * 
+ *
  * Minecraft 1.8.8 bytecode is (c) 2015 Mojang AB. "Do not distribute!"
  * Mod Coder Pack v9.18 deobfuscation configs are (c) Copyright by the MCP Team
- * 
+ *
  * EaglercraftX 1.8 patch files (c) 2022-2025 lax1dude, ayunami2000. All Rights Reserved.
- * 
+ *
  * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
  * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
  * WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED.
@@ -219,7 +219,7 @@ import net.optifine.Config;
  * WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
  * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
  * POSSIBILITY OF SUCH DAMAGE.
- * 
+ *
  */
 public class Minecraft implements IThreadListener {
 	private static final Logger logger = LogManager.getLogger();
@@ -277,10 +277,6 @@ public class Minecraft implements IThreadListener {
 	private final boolean jvm64bit;
 	private EaglercraftNetworkManager myNetworkManager;
 	private boolean integratedServerIsRunning;
-	/**+
-	 * Keeps track of how long the debug crash keycombo (F3+C) has
-	 * been pressed for, in order to crash after 10 seconds.
-	 */
 	private long debugCrashKeyPressTime = -1L;
 	private IReloadableResourceManager mcResourceManager;
 	private final IMetadataSerializer metadataSerializer_ = new IMetadataSerializer();
@@ -297,14 +293,7 @@ public class Minecraft implements IThreadListener {
 	private final Thread mcThread = Thread.currentThread();
 	private ModelManager modelManager;
 	private BlockRendererDispatcher blockRenderDispatcher;
-	/**+
-	 * Set to true to keep the game loop running. Set to false by
-	 * shutdown() to allow the game loop to exit cleanly.
-	 */
 	volatile boolean running = true;
-	/**+
-	 * String that shows the debug information
-	 */
 	public String debug = "";
 	public boolean field_175613_B = false;
 	public boolean field_175614_C = false;
@@ -313,9 +302,6 @@ public class Minecraft implements IThreadListener {
 	long debugUpdateTime = getSystemTime();
 	int fpsCounter;
 	long prevFrameTime = -1L;
-	/**+
-	 * Profiler currently displayed in the debug screen pie chart
-	 */
 	private String debugProfilerName = "root";
 	public int joinWorldTickCounter = 0;
 	private int dontPauseTimer = 0;
@@ -386,7 +372,6 @@ public class Minecraft implements IThreadListener {
 				this.displayCrashReport(this.crashReporter);
 			}
 		} catch (MinecraftError var12) {
-			// ??
 		} catch (ReportedException reportedexception) {
 			this.addGraphicsAndWorldToCrashReport(reportedexception.getCrashReport());
 			logger.fatal("Reported exception thrown!", reportedexception);
@@ -402,11 +387,8 @@ public class Minecraft implements IThreadListener {
 
 	}
 
-	/**+
-	 * Starts the game: initializes the canvas, the title, the
-	 * settings, etcetera.
-	 */
 	private void startGame() throws IOException {
+		hylex.ModHooks.gameStart(this);
 		this.gameSettings = new GameSettings(this);
 		Config.setGameObj(this);
 		this.defaultResourcePacks.add(this.mcDefaultResourcePack);
@@ -594,9 +576,6 @@ public class Minecraft implements IThreadListener {
 		this.crashReporter = crash;
 	}
 
-	/**+
-	 * Wrapper around displayCrashReportInternal
-	 */
 	public void displayCrashReport(CrashReport crashReportIn) {
 		String report = crashReportIn.getCompleteReport();
 		Bootstrap.printToSYSOUT(report);
@@ -733,10 +712,6 @@ public class Minecraft implements IThreadListener {
 		Tessellator.getInstance().draw();
 	}
 
-	/**+
-	 * Sets the argument GuiScreen as the main (topmost visible)
-	 * screen.
-	 */
 	public void displayGuiScreen(GuiScreen guiScreenIn) {
 		if (this.currentScreen != null) {
 			this.currentScreen.onGuiClosed();
@@ -747,6 +722,8 @@ public class Minecraft implements IThreadListener {
 		} else if (guiScreenIn == null && this.thePlayer.getHealth() <= 0.0F) {
 			guiScreenIn = new GuiGameOver();
 		}
+
+		guiScreenIn = hylex.ModHooks.guiOpen(this, guiScreenIn);
 
 		if (guiScreenIn instanceof GuiMainMenu) {
 			this.gameSettings.showDebugInfo = false;
@@ -779,10 +756,6 @@ public class Minecraft implements IThreadListener {
 		}
 	}
 
-	/**+
-	 * Checks for an OpenGL error. If there is one, prints the error
-	 * ID and error string.
-	 */
 	public void checkGLError(String message) {
 		if (this.enableGLErrorChecking) {
 			int i = EaglercraftGPU.glGetError();
@@ -796,12 +769,8 @@ public class Minecraft implements IThreadListener {
 		}
 	}
 
-	/**+
-	 * Shuts down the minecraft applet by stopping the resource
-	 * downloads, and clearing up GL stuff; called when the
-	 * application (or web page) is exited.
-	 */
 	public void shutdownMinecraftApplet() {
+		hylex.ModHooks.gameStop(this);
 		try {
 			logger.info("Stopping!");
 
@@ -833,9 +802,6 @@ public class Minecraft implements IThreadListener {
 		}
 	}
 
-	/**+
-	 * Called repeatedly from run()
-	 */
 	private void runGameLoop() throws IOException {
 		long i = EagRuntime.nanoTime();
 		if (Display.isCloseRequested()) {
@@ -916,10 +882,6 @@ public class Minecraft implements IThreadListener {
 			this.fpsCounter = 0;
 		}
 
-//		if (this.isFramerateLimitBelowMax()) {
-//			Display.sync(this.getLimitFramerate());
-//		}
-
 		Mouse.tickCursorShape();
 	}
 
@@ -970,19 +932,10 @@ public class Minecraft implements IThreadListener {
 		return (float) this.getLimitFramerate() < GameSettings.Options.FRAMERATE_LIMIT.getValueMax();
 	}
 
-	/**+
-	 * Called when the window is closing. Sets 'running' to false
-	 * which allows the game loop to exit cleanly.
-	 */
 	public void shutdown() {
 		this.running = false;
 	}
 
-	/**+
-	 * Will set the focus to ingame if the Minecraft window is the
-	 * active with focus. Also clears any GUI screen currently
-	 * displayed
-	 */
 	public void setIngameFocus() {
 		boolean touch = PointerInputAbstraction.isTouchMode();
 		if (touch || Display.isActive()) {
@@ -997,10 +950,6 @@ public class Minecraft implements IThreadListener {
 		}
 	}
 
-	/**+
-	 * Resets the player keystate, disables the ingame focus, and
-	 * ungrabs the mouse cursor.
-	 */
 	public void setIngameNotInFocus() {
 		if (this.inGameHasFocus) {
 			KeyBinding.unPressAllKeys();
@@ -1011,9 +960,6 @@ public class Minecraft implements IThreadListener {
 		}
 	}
 
-	/**+
-	 * Displays the ingame menu
-	 */
 	public void displayInGameMenu() {
 		if (this.currentScreen == null) {
 			this.displayGuiScreen(new GuiIngameMenu());
@@ -1072,9 +1018,6 @@ public class Minecraft implements IThreadListener {
 		}
 	}
 
-	/**+
-	 * Called when user clicked he's mouse right button (place)
-	 */
 	public void rightClickMouse() {
 		if (!this.playerController.func_181040_m()) {
 			this.rightClickDelayTimer = 4;
@@ -1127,16 +1070,10 @@ public class Minecraft implements IThreadListener {
 		}
 	}
 
-	/**+
-	 * Toggles fullscreen mode.
-	 */
 	public void toggleFullscreen() {
 		Display.toggleFullscreen();
 	}
 
-	/**+
-	 * Called to resize the current screen.
-	 */
 	private void resize(int width, int height) {
 		this.displayWidth = Math.max(1, width);
 		this.displayHeight = Math.max(1, height);
@@ -1164,10 +1101,8 @@ public class Minecraft implements IThreadListener {
 		return this.mcMusicTicker;
 	}
 
-	/**+
-	 * Runs the current tick.
-	 */
 	public void runTick() throws IOException {
+		hylex.ModHooks.tickStart(this);
 		if (this.rightClickDelayTimer > 0) {
 			--this.rightClickDelayTimer;
 		}
@@ -1233,7 +1168,7 @@ public class Minecraft implements IThreadListener {
 
 		if (!this.isGamePaused) {
 			this.renderEngine.tick();
-			GlStateManager.viewport(0, 0, displayWidth, displayHeight); // to be safe
+			GlStateManager.viewport(0, 0, displayWidth, displayHeight);
 			GlStateManager.enableAlpha();
 		}
 
@@ -1454,7 +1389,7 @@ public class Minecraft implements IThreadListener {
 							this.refreshResources();
 						}
 
-						if (k == 19 && Keyboard.isKeyDown(61)) { // F3+R
+						if (k == 19 && Keyboard.isKeyDown(61)) {
 							if (gameSettings.shaders) {
 								ShaderSource.clearCache();
 								this.renderGlobal.loadRenderers();
@@ -1769,6 +1704,7 @@ public class Minecraft implements IThreadListener {
 			}
 		}
 
+		hylex.ModHooks.tickEnd(this);
 		this.systemTime = getSystemTime();
 	}
 
@@ -1839,9 +1775,6 @@ public class Minecraft implements IThreadListener {
 		this.renderGlobal.setDisplayListEntitiesDirty();
 	}
 
-	/**+
-	 * Arguments: World foldername, World ingame name, WorldSettings
-	 */
 	public void launchIntegratedServer(String folderName, String worldName, WorldSettings worldSettingsIn) {
 		this.loadWorld((WorldClient) null);
 		renderManager.setEnableFNAWSkins(this.gameSettings.enableFNAWSkins);
@@ -1860,17 +1793,12 @@ public class Minecraft implements IThreadListener {
 				}));
 	}
 
-	/**+
-	 * unloads the current world first
-	 */
 	public void loadWorld(WorldClient worldClientIn) {
 		this.loadWorld(worldClientIn, "");
 	}
 
-	/**+
-	 * unloads the current world first
-	 */
 	public void loadWorld(WorldClient worldClientIn, String loadingMessage) {
+		hylex.ModHooks.worldChange(this, worldClientIn);
 		if (worldClientIn == null) {
 			NetHandlerPlayClient nethandlerplayclient = this.getNetHandler();
 			if (nethandlerplayclient != null) {
@@ -1960,9 +1888,6 @@ public class Minecraft implements IThreadListener {
 
 	}
 
-	/**+
-	 * Gets whether this is a demo or not.
-	 */
 	public final boolean isDemo() {
 		return EagRuntime.getConfiguration().isDemo();
 	}
@@ -1979,9 +1904,6 @@ public class Minecraft implements IThreadListener {
 		return theMinecraft != null && theMinecraft.gameSettings.fancyGraphics;
 	}
 
-	/**+
-	 * Returns if ambient occlusion is enabled
-	 */
 	public static boolean isAmbientOcclusionEnabled() {
 		if (theMinecraft == null)
 			return false;
@@ -1989,10 +1911,6 @@ public class Minecraft implements IThreadListener {
 		return g.ambientOcclusion != 0 && !g.shadersAODisable;
 	}
 
-	/**+
-	 * Called when user clicked he's mouse middle button (pick
-	 * block)
-	 */
 	public void middleClickMouse() {
 		if (this.objectMouseOver != null) {
 			boolean flag = this.thePlayer.capabilities.isCreativeMode;
@@ -2113,10 +2031,6 @@ public class Minecraft implements IThreadListener {
 		}
 	}
 
-	/**+
-	 * adds core server Info (GL version , Texture pack, isModded,
-	 * type), and the worldInfo to the crash report
-	 */
 	public CrashReport addGraphicsAndWorldToCrashReport(CrashReport theCrash) {
 		theCrash.getCategory().addCrashSectionCallable("Launched Version", new Callable<String>() {
 			public String call() throws Exception {
@@ -2235,9 +2149,6 @@ public class Minecraft implements IThreadListener {
 		return theCrash;
 	}
 
-	/**+
-	 * Return the singleton Minecraft instance for the game
-	 */
 	public static Minecraft getMinecraft() {
 		return theMinecraft;
 	}
@@ -2256,16 +2167,10 @@ public class Minecraft implements IThreadListener {
 		return this.currentServerData != null ? "multiplayer" : "out_of_game";
 	}
 
-	/**+
-	 * Returns whether snooping is enabled or not.
-	 */
 	public boolean isSnooperEnabled() {
 		return this.gameSettings.snooperEnabled;
 	}
 
-	/**+
-	 * Set the current ServerData instance.
-	 */
 	public void setServerData(ServerData serverDataIn) {
 		this.currentServerData = serverDataIn;
 		EagRuntime.setMCServerWindowGlobal(serverDataIn != null ? serverDataIn.serverIP : null);
@@ -2279,10 +2184,6 @@ public class Minecraft implements IThreadListener {
 		return SingleplayerServerController.isWorldRunning();
 	}
 
-	/**+
-	 * Returns true if there is only one player playing, and the
-	 * current server is the integrated one.
-	 */
 	public boolean isSingleplayer() {
 		return SingleplayerServerController.isWorldRunning();
 	}
@@ -2291,16 +2192,10 @@ public class Minecraft implements IThreadListener {
 
 	}
 
-	/**+
-	 * Gets the system time in milliseconds.
-	 */
 	public static long getSystemTime() {
 		return EagRuntime.steadyTimeMillis();
 	}
 
-	/**+
-	 * Returns whether we're in full screen or not.
-	 */
 	public boolean isFullScreen() {
 		return Display.isFullscreen();
 	}
@@ -2359,6 +2254,7 @@ public class Minecraft implements IThreadListener {
 			if (!(this.currentScreen instanceof GuiControls)
 					|| ((GuiControls) this.currentScreen).time <= getSystemTime() - 20L) {
 				if (Keyboard.getEventKeyState()) {
+					hylex.ModHooks.keyPressed(this, i);
 					if (i == this.gameSettings.keyBindScreenshot.getKeyCode()) {
 						this.ingameGUI.getChatGUI().printChatMessage(ScreenShotHelper.saveScreenshot());
 					}
@@ -2426,9 +2322,6 @@ public class Minecraft implements IThreadListener {
 		this.field_181541_X = parFlag;
 	}
 
-	/**+
-	 * Used in the usage snooper.
-	 */
 	public static int getGLMaximumTextureSize() {
 		return EaglercraftGPU.glGetInteger(GL_MAX_TEXTURE_SIZE);
 	}
@@ -2437,9 +2330,6 @@ public class Minecraft implements IThreadListener {
 		return modelManager;
 	}
 
-	/**+
-	 * Returns the save loader that is currently being used
-	 */
 	public ISaveFormat getSaveLoader() {
 		return SingleplayerServerController.instance;
 	}
