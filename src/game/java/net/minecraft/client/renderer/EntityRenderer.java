@@ -1016,6 +1016,7 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 					}
 					ff[0] = f;
 					this.mc.currentScreen.drawScreen(mx, my, parFloat1);
+hylex.ModGuiEvents.draw(this.mc.currentScreen, mx, my);
 					if (f != 1.0f) {
 						GlStateManager.popMatrix();
 					}
@@ -1339,6 +1340,8 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 			this.renderCloudsCheck(renderglobal, partialTicks, pass);
 		}
 
+		hylex.ModHooks.renderWorld(this.mc, partialTicks);
+
 		if (this.renderHand) {
 			GlStateManager.clear(GL_DEPTH_BUFFER_BIT);
 			this.renderHand(partialTicks, pass);
@@ -1459,7 +1462,7 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 	 */
 	protected void renderRainSnow(float partialTicks) {
 		float f = this.mc.theWorld.getRainStrength(partialTicks);
-		if (f > 0.0F) {
+		if (f > 0.0F && net.minecraft.client.settings.PerfSettings.rain) {
 			boolean df = DeferredStateManager.isInDeferredPass();
 			this.enableLightmap();
 			Entity entity = this.mc.getRenderViewEntity();
@@ -1727,6 +1730,11 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 			this.fogColorRed = (float) vec33.xCoord;
 			this.fogColorGreen = (float) vec33.yCoord;
 			this.fogColorBlue = (float) vec33.zCoord;
+} else if (block.getMaterial() instanceof hylex.ModFluidMaterial) {
+int hylexFog = ((hylex.ModFluidMaterial) block.getMaterial()).fluid.fogColor;
+this.fogColorRed = (hylexFog >> 16 & 255) / 255.0F;
+this.fogColorGreen = (hylexFog >> 8 & 255) / 255.0F;
+this.fogColorBlue = (hylexFog & 255) / 255.0F;
 		} else if (block.getMaterial() == Material.water) {
 			float f12 = (float) EnchantmentHelper.getRespiration(entity) * 0.2F;
 			if (entity instanceof EntityLivingBase
@@ -1841,6 +1849,9 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 		} else if (this.cloudFog) {
 			GlStateManager.setFog(GL_EXP);
 			GlStateManager.setFogDensity(0.1F);
+} else if (block.getMaterial() instanceof hylex.ModFluidMaterial) {
+GlStateManager.setFog(GL_EXP);
+GlStateManager.setFogDensity(((hylex.ModFluidMaterial) block.getMaterial()).fluid.fogDensity);
 		} else if (block.getMaterial() == Material.water) {
 			GlStateManager.setFog(GL_EXP);
 			if (entity instanceof EntityLivingBase
@@ -2543,6 +2554,10 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 				DeferredStateManager.enableFogLinear(f1 * 0.25F, f1, false, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f,
 						1.0f);
 			}
+} else if (block.getMaterial() instanceof hylex.ModFluidMaterial) {
+updateFogColor(partialTicks);
+DeferredStateManager.enableFogExp(((hylex.ModFluidMaterial) block.getMaterial()).fluid.fogDensity, false,
+fogColorRed, fogColorGreen, fogColorBlue, 1.0f, fogColorRed, fogColorGreen, fogColorBlue, 1.0f);
 		} else if (block.getMaterial() == Material.water) {
 			updateFogColor(partialTicks); // gen vanilla fog color
 			ff *= 0.2f;

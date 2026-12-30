@@ -44,6 +44,11 @@ public abstract class TileEntity {
 	private static Map<String, Class<? extends TileEntity>> nameToClassMap = Maps.newHashMap();
 	private static Map<String, Supplier<? extends TileEntity>> nameToCtorMap = Maps.newHashMap();
 	private static Map<Class<? extends TileEntity>, String> classToNameMap = Maps.newHashMap();
+
+	public static void addModMapping(Class<? extends TileEntity> cl, java.util.function.Supplier<? extends TileEntity> ct,
+			String id) {
+		addMapping(cl, ct, id);
+	}
 	protected World worldObj;
 	protected BlockPos pos = BlockPos.ORIGIN;
 	protected boolean tileEntityInvalid;

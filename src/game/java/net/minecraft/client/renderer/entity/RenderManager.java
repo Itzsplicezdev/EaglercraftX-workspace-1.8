@@ -519,4 +519,8 @@ public class RenderManager {
 	public void setRenderOutlines(boolean renderOutlinesIn) {
 		this.renderOutlines = renderOutlinesIn;
 	}
+
+	public void registerModRenderer(Class<? extends Entity> type, Render<? extends Entity> renderer) {
+		this.entityRenderMap.put(type, renderer);
+	}
 }

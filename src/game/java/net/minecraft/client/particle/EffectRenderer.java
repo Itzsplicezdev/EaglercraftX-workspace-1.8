@@ -169,7 +169,7 @@ public class EffectRenderer {
 	public void addEffect(EntityFX effect) {
 		int i = effect.getFXLayer();
 		int j = effect.getAlpha() != 1.0F ? 0 : 1;
-		if (this.fxLayers[i][j].size() >= 4000) {
+		if (this.fxLayers[i][j].size() >= net.minecraft.client.settings.PerfSettings.particleCap) {
 			this.fxLayers[i][j].remove(0);
 		}
 
@@ -202,17 +202,21 @@ public class EffectRenderer {
 	}
 
 	private void updateEffectAlphaLayer(List<EntityFX> parList) {
-		ArrayList arraylist = Lists.newArrayList();
-
 		for (int i = 0; i < parList.size(); ++i) {
+			this.tickParticle((EntityFX) parList.get(i));
+		}
+
+		int alive = 0;
+		for (int i = 0, l = parList.size(); i < l; ++i) {
 			EntityFX entityfx = (EntityFX) parList.get(i);
-			this.tickParticle(entityfx);
-			if (entityfx.isDead) {
-				arraylist.add(entityfx);
+			if (!entityfx.isDead) {
+				parList.set(alive++, entityfx);
 			}
 		}
 
-		parList.removeAll(arraylist);
+		for (int i = parList.size() - 1; i >= alive; --i) {
+			parList.remove(i);
+		}
 	}
 
 	private void tickParticle(final EntityFX parEntityFX) {

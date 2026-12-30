@@ -663,8 +663,9 @@ public class RenderGlobal implements IWorldAccess, IResourceManagerReloadListene
 						Iterator<Entity> iterator = classinheritancemultimap.iterator();
 						while (iterator.hasNext()) {
 							Entity entity2 = iterator.next();
-							if (!entityObjectCull.shouldCull(currentRenderChunk, renderManager, entity2)
-									|| entity2.riddenByEntity == this.mc.thePlayer) {
+							if (!net.minecraft.client.settings.PerfSettings.hideEntity(entity2, renderViewEntity)
+									&& (!entityObjectCull.shouldCull(currentRenderChunk, renderManager, entity2)
+											|| entity2.riddenByEntity == this.mc.thePlayer)) {
 								if (entity2.posY < 0.0D || entity2.posY >= 256.0D
 										|| this.theWorld.isBlockLoaded(new BlockPos(entity2))) {
 									++this.countEntitiesRendered;
@@ -856,13 +857,13 @@ public class RenderGlobal implements IWorldAccess, IResourceManagerReloadListene
 		if (!flag && this.displayListEntitiesDirty) {
 			this.displayListEntitiesDirty = false;
 			this.renderInfos = Lists.newArrayList();
-			LinkedList linkedlist = Lists.newLinkedList();
+			java.util.ArrayDeque linkedlist = new java.util.ArrayDeque();
 			boolean flag1 = this.mc.renderChunksMany;
 			if (renderchunk != null) {
 				boolean flag2 = false;
 				RenderGlobal.ContainerLocalRenderInformation renderglobal$containerlocalrenderinformation3 = new RenderGlobal.ContainerLocalRenderInformation(
 						renderchunk, (EnumFacing) null, 0);
-				Set set1 = this.getVisibleFacings(blockpos1);
+				Set set1 = this.getCachedVisibleFacings(blockpos1, renderchunk);
 				if (set1.size() == 1) {
 					Vector3f vector3f = this.getViewVector(viewEntity, partialTicks);
 					EnumFacing enumfacing = EnumFacing.getFacingFromVector(vector3f.x, vector3f.y, vector3f.z)
@@ -912,8 +913,8 @@ public class RenderGlobal implements IWorldAccess, IResourceManagerReloadListene
 				for (int i = 0; i < facings.length; ++i) {
 					EnumFacing enumfacing1 = facings[i];
 					RenderChunk renderchunk2 = this.func_181562_a(blockpos, renderchunk3, enumfacing1);
-					if ((!flag1 || !renderglobal$containerlocalrenderinformation1.setFacing // TODO:
-							.contains(enumfacing1.getOpposite()))
+					if ((!flag1 || (renderglobal$containerlocalrenderinformation1.setFacing // TODO:
+							& (1 << enumfacing1.getOpposite().ordinal())) == 0)
 							&& (!flag1 || enumfacing2 == null
 									|| renderchunk3.getCompiledChunk().isVisible(enumfacing2.getOpposite(),
 											enumfacing1))
@@ -921,9 +922,8 @@ public class RenderGlobal implements IWorldAccess, IResourceManagerReloadListene
 							&& ((ICamera) camera).isBoundingBoxInFrustum(renderchunk2.boundingBox)) {
 						RenderGlobal.ContainerLocalRenderInformation renderglobal$containerlocalrenderinformation = new RenderGlobal.ContainerLocalRenderInformation(
 								renderchunk2, enumfacing1, renderglobal$containerlocalrenderinformation1.counter + 1);
-						renderglobal$containerlocalrenderinformation.setFacing
-								.addAll(renderglobal$containerlocalrenderinformation1.setFacing);
-						renderglobal$containerlocalrenderinformation.setFacing.add(enumfacing1);
+						renderglobal$containerlocalrenderinformation.setFacing = renderglobal$containerlocalrenderinformation1.setFacing
+								| (1 << enumfacing1.ordinal());
 						linkedlist.add(renderglobal$containerlocalrenderinformation);
 					}
 				}
@@ -942,6 +942,7 @@ public class RenderGlobal implements IWorldAccess, IResourceManagerReloadListene
 			RenderGlobal.ContainerLocalRenderInformation renderglobal$containerlocalrenderinformation2 = this.renderInfos
 					.get(ii);
 			RenderChunk renderchunk4 = renderglobal$containerlocalrenderinformation2.renderChunk;
+			renderchunk4.updateDetailLevel(viewEntity.posX, viewEntity.posZ);
 			if (renderchunk4.isNeedsUpdate() || set.contains(renderchunk4)) {
 				this.displayListEntitiesDirty = true;
 				if (this.mc.gameSettings.chunkFix ? this.isPositionInRenderChunkHack(blockpos1, renderchunk4)
@@ -972,6 +973,27 @@ public class RenderGlobal implements IWorldAccess, IResourceManagerReloadListene
 		return MathHelper.abs_int(pos.getX() - blockpos.getX() - 8) > 11 ? false
 				: (MathHelper.abs_int(pos.getY() - blockpos.getY() - 8) > 11 ? false
 						: MathHelper.abs_int(pos.getZ() - blockpos.getZ() - 8) <= 11);
+	}
+
+	private RenderChunk facingsChunk;
+	private int facingsVersion, facingsX, facingsY, facingsZ;
+	private Set<EnumFacing> facingsCache;
+
+	private Set<EnumFacing> getCachedVisibleFacings(BlockPos pos, RenderChunk chunk) {
+		if (this.facingsCache == null || chunk != this.facingsChunk || chunk.rebuildVersion != this.facingsVersion
+				|| chunk.compiledChunk == CompiledChunk.DUMMY || pos.getX() != this.facingsX
+				|| pos.getY() != this.facingsY || pos.getZ() != this.facingsZ) {
+			this.facingsCache = this.getVisibleFacings(pos);
+			this.facingsChunk = chunk;
+			this.facingsVersion = chunk.rebuildVersion;
+			this.facingsX = pos.getX();
+			this.facingsY = pos.getY();
+			this.facingsZ = pos.getZ();
+		}
+
+		EnumSet<EnumFacing> copy = EnumSet.noneOf(EnumFacing.class);
+		copy.addAll(this.facingsCache);
+		return copy;
 	}
 
 	private Set<EnumFacing> getVisibleFacings(BlockPos pos) {
@@ -2150,11 +2172,10 @@ public class RenderGlobal implements IWorldAccess, IResourceManagerReloadListene
 	class ContainerLocalRenderInformation {
 		final RenderChunk renderChunk;
 		final EnumFacing facing;
-		final Set<EnumFacing> setFacing;
+		int setFacing;
 		final int counter;
 
 		private ContainerLocalRenderInformation(RenderChunk renderChunkIn, EnumFacing facingIn, int counterIn) {
-			this.setFacing = EnumSet.noneOf(EnumFacing.class);
 			this.renderChunk = renderChunkIn;
 			this.facing = facingIn;
 			this.counter = counterIn;

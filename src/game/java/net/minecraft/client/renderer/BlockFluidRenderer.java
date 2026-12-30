@@ -59,9 +59,11 @@ public class BlockFluidRenderer {
 		boolean isDynamicLights = deferred || DynamicLightsStateManager.isDynamicLightsRender();
 		BlockLiquid blockliquid = (BlockLiquid) blockStateIn.getBlock();
 		boolean lava = blockliquid.getMaterial() == Material.lava;
-		boolean realistic = !lava && DeferredStateManager.isRenderingRealisticWater();
+		boolean realistic = !lava && !(blockliquid.getMaterial() instanceof hylex.ModFluidMaterial)
+&& DeferredStateManager.isRenderingRealisticWater();
 		blockliquid.setBlockBoundsBasedOnState(blockAccess, blockPosIn);
-		EaglerTextureAtlasSprite[] atextureatlassprite = lava ? this.atlasSpritesLava : this.atlasSpritesWater;
+		EaglerTextureAtlasSprite[] atextureatlassprite = hylex.ModFluids.sprites(blockliquid.getMaterial(),
+lava ? this.atlasSpritesLava : this.atlasSpritesWater);
 		int i = blockliquid.colorMultiplier(blockAccess, blockPosIn);
 		float f = (float) (i >> 16 & 255) / 255.0F;
 		float f1 = (float) (i >> 8 & 255) / 255.0F;

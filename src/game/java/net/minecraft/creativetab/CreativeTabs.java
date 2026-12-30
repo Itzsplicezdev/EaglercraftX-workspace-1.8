@@ -32,7 +32,7 @@ import net.minecraft.item.ItemStack;
  * 
  */
 public abstract class CreativeTabs {
-	public static final CreativeTabs[] creativeTabArray = new CreativeTabs[12];
+	public static CreativeTabs[] creativeTabArray = new CreativeTabs[12];
 	public static final CreativeTabs tabBlock = new CreativeTabs(0, "buildingBlocks") {
 		public Item getTabIconItem() {
 			return Item.getItemFromBlock(Blocks.brick_block);
@@ -118,6 +118,9 @@ public abstract class CreativeTabs {
 	public CreativeTabs(int index, String label) {
 		this.tabIndex = index;
 		this.tabLabel = label;
+if (index >= creativeTabArray.length) {
+creativeTabArray = java.util.Arrays.copyOf(creativeTabArray, index + 1);
+}
 		creativeTabArray[index] = this;
 	}
 
@@ -181,14 +184,14 @@ public abstract class CreativeTabs {
 	 * returns index % 6
 	 */
 	public int getTabColumn() {
-		return this.tabIndex % 6;
+		return this.tabIndex < 12 ? this.tabIndex % 6 : (this.tabIndex - 12) % 10 % 5;
 	}
 
 	/**+
 	 * returns tabIndex < 6
 	 */
 	public boolean isTabInFirstRow() {
-		return this.tabIndex < 6;
+		return this.tabIndex < 12 ? this.tabIndex < 6 : (this.tabIndex - 12) % 10 < 5;
 	}
 
 	/**+

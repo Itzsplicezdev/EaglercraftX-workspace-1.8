@@ -413,6 +413,10 @@ public abstract class EntityPlayer extends EntityLivingBase implements ICommandS
 	 */
 	protected void onItemUseFinish() {
 		if (this.itemInUse != null) {
+			if (!hylex.ModMoveEvents.consume(this, this.itemInUse)) {
+				this.clearItemInUse();
+				return;
+			}
 			this.updateItemUse(this.itemInUse, 16);
 			int i = this.itemInUse.stackSize;
 			ItemStack itemstack = this.itemInUse.onItemUseFinish(this.worldObj, this);
@@ -703,6 +707,10 @@ public abstract class EntityPlayer extends EntityLivingBase implements ICommandS
 	}
 
 	public EntityItem dropItem(ItemStack droppedItem, boolean dropAround, boolean traceItem) {
+if (droppedItem != null && droppedItem.stackSize > 0
+&& !hylex.ModItemEvents.allowToss(this, droppedItem, dropAround)) {
+return null;
+}
 		if (droppedItem == null) {
 			return null;
 		} else if (droppedItem.stackSize == 0) {
@@ -798,7 +806,7 @@ public abstract class EntityPlayer extends EntityLivingBase implements ICommandS
 			f /= 5.0F;
 		}
 
-		return f;
+		return hylex.ModMoveEvents.digSpeed(this, parBlock, f);
 	}
 
 	/**+
@@ -1022,6 +1030,9 @@ public abstract class EntityPlayer extends EntityLivingBase implements ICommandS
 	}
 
 	public boolean interactWith(Entity parEntity) {
+		if (!hylex.ModBusHooks.allowEntityInteract(this, parEntity)) {
+			return true;
+		}
 		if (this.isSpectator()) {
 			if (parEntity instanceof IInventory) {
 				this.displayGUIChest((IInventory) parEntity);
@@ -1100,6 +1111,9 @@ public abstract class EntityPlayer extends EntityLivingBase implements ICommandS
 	 * Args: targetEntity
 	 */
 	public void attackTargetEntityWithCurrentItem(Entity entity) {
+		if (!hylex.ModBusHooks.allowAttack(this, entity)) {
+			return;
+		}
 		if (entity.canAttackWithItem()) {
 			if (!entity.hitByEntity(this)) {
 				float f = (float) this.getEntityAttribute(SharedMonsterAttributes.attackDamage).getAttributeValue();
@@ -1484,6 +1498,9 @@ public abstract class EntityPlayer extends EntityLivingBase implements ICommandS
 	 * Causes this entity to do an upwards motion (jumping).
 	 */
 	public void jump() {
+		if (!hylex.ModMoveEvents.jump(this)) {
+			return;
+		}
 		super.jump();
 		this.triggerAchievement(StatList.jumpStat);
 		if (this.isSprinting()) {
@@ -1830,6 +1847,7 @@ public abstract class EntityPlayer extends EntityLivingBase implements ICommandS
 		}
 
 		this.xpSeed = entityplayer.xpSeed;
+		this.hylexData = entityplayer.hylexData;
 		this.theInventoryEnderChest = entityplayer.theInventoryEnderChest;
 		this.getDataWatcher().updateObject(10, Byte.valueOf(entityplayer.getDataWatcher().getWatchableObjectByte(10)));
 	}

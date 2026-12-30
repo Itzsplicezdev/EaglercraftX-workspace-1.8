@@ -543,6 +543,7 @@ public class Minecraft implements IThreadListener {
 			;
 		while (Touch.next())
 			;
+		hylex.ModMains.clientInit(this);
 	}
 
 	private void registerMetadataSerializers() {

@@ -67,6 +67,11 @@ public class ItemBucket extends Item {
 
 					IBlockState iblockstate = world.getBlockState(blockpos);
 					Material material = iblockstate.getBlock().getMaterial();
+Item hylexFull = hylex.ModFluids.bucketFor(material);
+if (hylexFull != null && ((Integer) iblockstate.getValue(BlockLiquid.LEVEL)).intValue() == 0) {
+world.setBlockToAir(blockpos);
+return this.fillBucket(itemstack, entityplayer, hylexFull);
+}
 					if (material == Material.water
 							&& ((Integer) iblockstate.getValue(BlockLiquid.LEVEL)).intValue() == 0) {
 						world.setBlockToAir(blockpos);

@@ -75,7 +75,7 @@ public class VisGraph {
 
 	private Set<EnumFacing> func_178604_a(int parInt1) {
 		EnumSet enumset = EnumSet.noneOf(EnumFacing.class);
-		LinkedList linkedlist = Lists.newLinkedList();
+		java.util.ArrayDeque linkedlist = new java.util.ArrayDeque();
 		linkedlist.add(IntegerCache.func_181756_a(parInt1));
 		this.field_178612_d.set(parInt1, true);
 

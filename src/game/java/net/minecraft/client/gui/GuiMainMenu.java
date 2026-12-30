@@ -75,21 +75,22 @@ public class GuiMainMenu extends GuiScreen implements GuiYesNoCallback {
 	private static final int ID_DEMO_RESET = 12;
 	private static final int ID_FORK = 14;
 	private static final int ID_DOWNLOAD = 15;
+	private static final int ID_MARKETPLACE = 16;
 
 	private static final int ACCENT_RGB = 0xFFFFFF;
 	private static final int ACCENT_ARGB = 0xFFFFFFFF;
 
-	private static final int BIG_W = 100;
+	private static final int BIG_W = 90;
 	private static final int BIG_H = 52;
 	private static final int BIG_GAP = 8;
 	private static final int SMALL_W = 72;
 	private static final int SMALL_H = 16;
 	private static final int SMALL_GAP = 6;
 
-	private static final String BUILD_NAME = "u1";
+	private static final String BUILD_NAME = "u2";
 	private static final String BUILD_AUTHOR = "Itzsplicez";
 
-	private static final int PARTICLE_COUNT = 40;
+	private static final int PARTICLE_COUNT = 90;
 
 	private static long menuOpenTime = System.currentTimeMillis();
 
@@ -347,7 +348,7 @@ public class GuiMainMenu extends GuiScreen implements GuiYesNoCallback {
 		int cx = this.width / 2;
 		this.logoY = Math.max(24, this.height / 8);
 
-		int bigCount = demo ? 2 : 3;
+		int bigCount = demo ? 2 : 4;
 		int smallCount = 3 + (showFork || showDownload ? 1 : 0);
 
 		int bigTotal = bigCount * BIG_W + (bigCount - 1) * BIG_GAP;
@@ -369,6 +370,9 @@ public class GuiMainMenu extends GuiScreen implements GuiYesNoCallback {
 		} else {
 			this.buttonList.add(new MenuButton(ID_SINGLEPLAYER, bx, bigY, BIG_W, BIG_H, "Singleplayer",
 					"Play offline", idx++, true));
+			bx += BIG_W + BIG_GAP;
+			this.buttonList.add(new MenuButton(ID_MARKETPLACE, bx, bigY, BIG_W, BIG_H, "Marketplace",
+					"Get mods", idx++, true));
 			bx += BIG_W + BIG_GAP;
 			this.buttonList.add(new MenuButton(ID_MULTIPLAYER, bx, bigY, BIG_W, BIG_H, "Multiplayer",
 					"Join servers", idx++, true));
@@ -432,6 +436,10 @@ public class GuiMainMenu extends GuiScreen implements GuiYesNoCallback {
 
 		if (parGuiButton.id == ID_FORK) {
 			EagRuntime.openLink(EaglercraftVersion.projectForkURL);
+		}
+
+		if (parGuiButton.id == ID_MARKETPLACE) {
+			EagRuntime.openLink("https://hylex.space");
 		}
 
 		if (parGuiButton.id == ID_DEMO_PLAY) {

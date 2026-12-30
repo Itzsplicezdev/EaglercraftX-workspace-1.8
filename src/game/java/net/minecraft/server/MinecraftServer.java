@@ -154,6 +154,7 @@ public abstract class MinecraftServer implements Runnable, ICommandSender, IThre
 	}
 
 	protected void loadAllWorlds(ISaveHandler isavehandler, String s1, WorldSettings worldsettings) {
+		hylex.ModMains.serverStarting(this);
 		this.setUserMessage("menu.loadingLevel");
 		this.worldServers = new WorldServer[3 + hylex.ModDimensions.serverCount()]; // Hylex: custom dimensions
 		this.timeOfLastDimensionTick = new long[this.worldServers.length][100];
@@ -213,6 +214,9 @@ public abstract class MinecraftServer implements Runnable, ICommandSender, IThre
 		if (this.isSpawnChunksLoaded) {
 			this.initialWorldChunkLoad();
 		}
+		hylex.ModMains.serverStarted(this);
+		hylex.PaperCommands.register(this);
+		hylex.ModCommands.install(this);
 	}
 
 	protected void initialWorldChunkLoad() {
@@ -322,6 +326,9 @@ public abstract class MinecraftServer implements Runnable, ICommandSender, IThre
 	 * server.
 	 */
 	public void stopServer() {
+		hylex.PaperPlugins.disableAll();
+		hylex.ModMains.serverStopping(this);
+		hylex.ModTicks.stop();
 		if (!this.worldIsBeingDeleted) {
 			logger.info("Stopping server");
 
@@ -457,6 +464,8 @@ public abstract class MinecraftServer implements Runnable, ICommandSender, IThre
 	public void tick() {
 		long i = EagRuntime.nanoTime();
 		++this.tickCounter;
+		hylex.ModTicks.serverStart(this);
+		hylex.PaperAccess.tick(this);
 		if (this.startProfiling) {
 			this.startProfiling = false;
 		}
@@ -479,6 +488,7 @@ public abstract class MinecraftServer implements Runnable, ICommandSender, IThre
 			this.saveAllWorlds(true);
 		}
 
+		hylex.ModTicks.serverEnd(this);
 		this.tickTimeArray[this.tickCounter % 100] = EagRuntime.nanoTime() - i;
 	}
 
@@ -500,6 +510,8 @@ public abstract class MinecraftServer implements Runnable, ICommandSender, IThre
 							worldserver.provider.getDimensionId());
 				}
 
+				hylex.ModTicks.worldStart(worldserver);
+
 				try {
 					worldserver.tick();
 				} catch (Throwable throwable1) {
@@ -519,6 +531,7 @@ public abstract class MinecraftServer implements Runnable, ICommandSender, IThre
 
 				worldserver.getEntityTracker().updateTrackedEntities();
 				hylex.ModDimensions.tick(worldserver); // Hylex: dimension tick hook
+				hylex.ModTicks.worldEnd(worldserver);
 			}
 
 			this.timeOfLastDimensionTick[j][this.tickCounter % 100] = EagRuntime.nanoTime() - i;
@@ -599,7 +612,7 @@ public abstract class MinecraftServer implements Runnable, ICommandSender, IThre
 	}
 
 	public String getServerModName() {
-		return "eagler";
+		return "Paper";
 	}
 
 	/**+

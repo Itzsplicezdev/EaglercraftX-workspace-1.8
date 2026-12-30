@@ -429,4 +429,9 @@ public class EntityList {
 			this.field_151513_e = StatList.getStatEntityKilledBy(this);
 		}
 	}
+
+	public static void registerModEntity(Class<? extends Entity> entityClass,
+			EntityConstructor<? extends Entity> entityConstructor, String entityName, int entityID) {
+		addMapping(entityClass, entityConstructor, entityName, entityID);
+	}
 }

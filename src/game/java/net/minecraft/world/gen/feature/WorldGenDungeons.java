@@ -139,6 +139,7 @@ public class WorldGenDungeons extends WorldGenerator {
 							if (tileentity1 instanceof TileEntityChest) {
 								WeightedRandomChestContent.generateChestContents(random, list,
 										(TileEntityChest) tileentity1, 8);
+hylex.ModDrops.chest("dungeon", (TileEntityChest) tileentity1, random);
 							}
 							break;
 						}

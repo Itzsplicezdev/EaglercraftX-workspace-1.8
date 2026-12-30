@@ -456,6 +456,11 @@ public class EntityTrackerEntry {
 			logger.warn("Fetching addPacket for removed entity");
 		}
 
+		hylex.ModEntities.Type hylexType = hylex.ModEntities.typeOf(this.trackedEntity);
+		if (hylexType != null) {
+			return new S0EPacketSpawnObject(this.trackedEntity, hylex.ModEntities.SPAWN_TYPE, hylexType.id);
+		}
+
 		if (this.trackedEntity instanceof EntityItem) {
 			return new S0EPacketSpawnObject(this.trackedEntity, 2, 1);
 		} else if (this.trackedEntity instanceof EntityPlayerMP) {

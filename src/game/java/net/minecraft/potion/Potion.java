@@ -43,7 +43,7 @@ public class Potion {
 	/**+
 	 * The array of potion types.
 	 */
-	public static final Potion[] potionTypes = new Potion[32];
+	public static final Potion[] potionTypes = new Potion[128];
 	private static final Map<ResourceLocation, Potion> field_180150_I = Maps.newHashMap();
 	public static final Potion field_180151_b = null;
 	public static final Potion moveSpeed = (new Potion(1, new ResourceLocation("speed"), false, 8171462))

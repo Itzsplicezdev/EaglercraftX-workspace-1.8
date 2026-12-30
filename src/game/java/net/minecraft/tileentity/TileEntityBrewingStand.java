@@ -128,6 +128,9 @@ public class TileEntityBrewingStand extends TileEntityLockable implements ITicka
 	private boolean canBrew() {
 		if (this.brewingItemStacks[3] != null && this.brewingItemStacks[3].stackSize > 0) {
 			ItemStack itemstack = this.brewingItemStacks[3];
+if (hylex.ModBrewing.canBrew(this.brewingItemStacks)) {
+return true;
+}
 			if (!itemstack.getItem().isPotionIngredient(itemstack)) {
 				return false;
 			} else {
@@ -162,9 +165,11 @@ public class TileEntityBrewingStand extends TileEntityLockable implements ITicka
 	private void brewPotions() {
 		if (this.canBrew()) {
 			ItemStack itemstack = this.brewingItemStacks[3];
+boolean[] hylexDone = hylex.ModBrewing.brew(this.brewingItemStacks);
 
-			for (int i = 0; i < 3; ++i) {
-				if (this.brewingItemStacks[i] != null && this.brewingItemStacks[i].getItem() == Items.potionitem) {
+for (int i = 0; i < 3; ++i) {
+if (!hylexDone[i] && this.brewingItemStacks[i] != null
+&& this.brewingItemStacks[i].getItem() == Items.potionitem) {
 					int j = this.brewingItemStacks[i].getMetadata();
 					int k = this.getPotionResult(j, itemstack);
 					List list = Items.potionitem.getEffects(j);
@@ -317,6 +322,9 @@ public class TileEntityBrewingStand extends TileEntityLockable implements ITicka
 	 * stack (ignoring stack size) into the given slot.
 	 */
 	public boolean isItemValidForSlot(int i, ItemStack itemstack) {
+if (i == 3 ? hylex.ModBrewing.isIngredient(itemstack) : hylex.ModBrewing.isInput(itemstack)) {
+return true;
+}
 		return i == 3 ? itemstack.getItem().isPotionIngredient(itemstack)
 				: itemstack.getItem() == Items.potionitem || itemstack.getItem() == Items.glass_bottle;
 	}

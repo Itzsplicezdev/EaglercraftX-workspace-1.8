@@ -61,6 +61,7 @@ public class WorldGeneratorBonusChest extends WorldGenerator {
 					if (tileentity instanceof TileEntityChest) {
 						WeightedRandomChestContent.generateChestContents(random, this.chestItems,
 								(TileEntityChest) tileentity, this.itemsToGenerateInBonusChest);
+hylex.ModDrops.chest("bonus", (TileEntityChest) tileentity, random);
 					}
 
 					BlockPos blockpos2 = blockpos1.east();

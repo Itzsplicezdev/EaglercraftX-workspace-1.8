@@ -376,6 +376,10 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient {
 		double d2 = (double) packetIn.getZ() / 32.0D;
 		Entity object = null;
 		boolean b = false;
+		if (packetIn.getType() == hylex.ModEntities.SPAWN_TYPE) {
+			hylex.ModEntities.spawnOnClient(this.clientWorldController, packetIn);
+			return;
+		}
 		switch (packetIn.getType()) {
 		case 10:
 			object = EntityMinecart.func_180458_a(this.clientWorldController, d0, d1, d2,
@@ -859,10 +863,15 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient {
 	 * Prints a chatmessage in the chat GUI
 	 */
 	public void handleChat(S02PacketChat packetIn) {
+net.minecraft.util.IChatComponent hylexChat = hylex.ModChatEvents.received(packetIn.getChatComponent(),
+packetIn.getType());
+if (hylexChat == null) {
+return;
+}
 		if (packetIn.getType() == 2) {
-			this.gameController.ingameGUI.setRecordPlaying(packetIn.getChatComponent(), false);
+			this.gameController.ingameGUI.setRecordPlaying(hylexChat, false);
 		} else {
-			this.gameController.ingameGUI.getChatGUI().printChatMessage(packetIn.getChatComponent());
+			this.gameController.ingameGUI.getChatGUI().printChatMessage(hylexChat);
 		}
 
 	}
@@ -1614,6 +1623,9 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient {
 	 * to load.
 	 */
 	public void handleCustomPayload(S3FPacketCustomPayload packetIn) {
+		if (hylex.ModNet.receiveOnClient(packetIn)) {
+			return;
+		}
 		if ("MC|TrList".equals(packetIn.getChannelName())) {
 			PacketBuffer packetbuffer = packetIn.getBufferData();
 			try {

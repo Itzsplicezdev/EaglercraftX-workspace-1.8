@@ -456,6 +456,7 @@ public class EntityPlayerMP extends EntityPlayer implements ICrafting {
 	 * Called when the mob's health reaches 0.
 	 */
 	public void onDeath(DamageSource cause) {
+		hylex.PaperCommands.remember(this);
 		ModEvents.playerDied(this, cause); // Hylex
 		if (this.worldObj.getGameRules().getBoolean("showDeathMessages")) {
 			Team team = this.getTeam();
@@ -1039,6 +1040,9 @@ public class EntityPlayerMP extends EntityPlayer implements ICrafting {
 	 * execute the command, {@code false} if not
 	 */
 	public boolean canCommandSenderUseCommand(int i, String s) {
+		if (true) {
+			return i <= 0 || hylex.PaperAccess.isOp(this);
+		}
 		if ("seed".equals(s)) {
 			return true;
 		} else if (!"tell".equals(s) && !"help".equals(s) && !"me".equals(s) && !"trigger".equals(s)) {

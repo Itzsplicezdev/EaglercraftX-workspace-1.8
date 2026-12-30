@@ -86,6 +86,11 @@ public class EntityTracker {
 	}
 
 	public void trackEntity(Entity parEntity) {
+		hylex.ModEntities.Type hylexType = hylex.ModEntities.typeOf(parEntity);
+		if (hylexType != null) {
+			this.addEntityToTracker(parEntity, hylexType.range, hylexType.frequency, hylexType.velocity);
+			return;
+		}
 		if (parEntity instanceof EntityPlayerMP) {
 			this.trackEntity(parEntity, 512, 2);
 			EntityPlayerMP entityplayermp = (EntityPlayerMP) parEntity;

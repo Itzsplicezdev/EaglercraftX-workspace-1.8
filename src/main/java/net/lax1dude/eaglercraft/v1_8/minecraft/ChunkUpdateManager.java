@@ -104,6 +104,7 @@ public class ChunkUpdateManager {
 			return false;
 		}else {
 			boolean flag = false;
+			int built = 0;
 			long millis = EagRuntime.steadyTimeMillis();
 			List<ChunkCompileTaskGenerator> droppedUpdates = new LinkedList<>();
 			while(!queue.isEmpty()) {
@@ -121,7 +122,9 @@ public class ChunkUpdateManager {
 				
 				++chunkUpdatesTotal;
 				
-				if(timeout < EagRuntime.nanoTime()) {
+				++built;
+				int maxBuilds = net.minecraft.client.settings.PerfSettings.chunkBuilds;
+				if(timeout < EagRuntime.nanoTime() || (maxBuilds > 0 && built >= maxBuilds)) {
 					break;
 				}
 			}

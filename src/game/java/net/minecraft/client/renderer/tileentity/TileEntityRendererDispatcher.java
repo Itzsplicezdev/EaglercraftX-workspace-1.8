@@ -117,8 +117,8 @@ public class TileEntityRendererDispatcher {
 	}
 
 	public void renderTileEntity(TileEntity tileentityIn, float partialTicks, int destroyStage) {
-		if (tileentityIn.getDistanceSq(this.entityX, this.entityY, this.entityZ) < tileentityIn
-				.getMaxRenderDistanceSquared()) {
+		double maxDistanceSq = net.minecraft.client.settings.PerfSettings.limitTileEntity(tileentityIn);
+		if (tileentityIn.getDistanceSq(this.entityX, this.entityY, this.entityZ) < maxDistanceSq) {
 			int i = this.worldObj.getCombinedLight(tileentityIn.getPos(), 0);
 			int j = i % 65536;
 			int k = i / 65536;
@@ -167,5 +167,10 @@ public class TileEntityRendererDispatcher {
 
 	public FontRenderer getFontRenderer() {
 		return this.fontRenderer;
+	}
+
+	public <T extends TileEntity> void registerModRenderer(Class<T> type, TileEntitySpecialRenderer<T> renderer) {
+		renderer.setRendererDispatcher(this);
+		this.mapSpecialRenderers.put(type, renderer);
 	}
 }

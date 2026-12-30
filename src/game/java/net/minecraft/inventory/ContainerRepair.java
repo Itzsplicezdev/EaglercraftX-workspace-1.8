@@ -163,6 +163,14 @@ public class ContainerRepair extends Container {
 			this.outputSlot.setInventorySlotContents(0, (ItemStack) null);
 			this.maximumCost = 0;
 		} else {
+hylex.ModAnvil.Recipe hylexRecipe = hylex.ModAnvil.find(itemstack, this.inputSlots.getStackInSlot(1));
+if (hylexRecipe != null) {
+this.outputSlot.setInventorySlotContents(0, hylexRecipe.output());
+this.maximumCost = hylexRecipe.cost;
+this.materialCost = hylexRecipe.materialCost;
+this.detectAndSendChanges();
+return;
+}
 			ItemStack itemstack1 = itemstack.copy();
 			ItemStack itemstack2 = this.inputSlots.getStackInSlot(1);
 			IntIntMap map = EnchantmentHelper.getEnchantments(itemstack1);

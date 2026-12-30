@@ -64,7 +64,7 @@ public class BlockModelRenderer {
 	public boolean renderModel(IBlockAccess blockAccessIn, IBakedModel modelIn, IBlockState blockStateIn,
 			BlockPos blockPosIn, WorldRenderer worldRendererIn, boolean checkSides) {
 		boolean flag = Minecraft.isAmbientOcclusionEnabled() && blockStateIn.getBlock().getLightValue() == 0
-				&& modelIn.isAmbientOcclusion();
+				&& modelIn.isAmbientOcclusion() && !net.minecraft.client.settings.PerfSettings.buildingLowDetail;
 
 		try {
 			RenderEnv renderenv = worldRendererIn.getRenderEnv(blockStateIn, blockPosIn);

@@ -324,6 +324,7 @@ public abstract class ServerConfigurationManager {
 					S38PacketPlayerListItem.Action.ADD_PLAYER, new EntityPlayerMP[] { entityplayermp }));
 		}
 
+		hylex.ModPlayerEvents.join(playerIn);
 	}
 
 	/**+
@@ -339,6 +340,7 @@ public abstract class ServerConfigurationManager {
 	 * data to disk and removes them from the world.
 	 */
 	public void playerLoggedOut(EntityPlayerMP playerIn) {
+		hylex.ModPlayerEvents.leave(playerIn);
 		playerIn.triggerAchievement(StatList.leaveGameStat);
 		this.writePlayerData(playerIn);
 		WorldServer worldserver = playerIn.getServerForPlayer();
@@ -490,6 +492,7 @@ public abstract class ServerConfigurationManager {
 		this.uuidToPlayerMap.put(entityplayermp.getUniqueID(), entityplayermp);
 		entityplayermp.addSelfToInternalCraftingInventory();
 		entityplayermp.setHealth(entityplayermp.getHealth());
+		hylex.ModPlayerEvents.respawn(playerIn, entityplayermp, conqueredEnd);
 		return entityplayermp;
 	}
 

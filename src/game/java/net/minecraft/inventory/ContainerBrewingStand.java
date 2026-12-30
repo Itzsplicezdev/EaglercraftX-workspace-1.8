@@ -142,7 +142,8 @@ public class ContainerBrewingStand extends Container {
 		}
 
 		public boolean isItemValid(ItemStack itemstack) {
-			return itemstack != null ? itemstack.getItem().isPotionIngredient(itemstack) : false;
+			return itemstack != null
+&& (itemstack.getItem().isPotionIngredient(itemstack) || hylex.ModBrewing.isIngredient(itemstack));
 		}
 
 		public int getSlotStackLimit() {
@@ -175,6 +176,9 @@ public class ContainerBrewingStand extends Container {
 		}
 
 		public static boolean canHoldPotion(ItemStack parItemStack) {
+if (hylex.ModBrewing.isInput(parItemStack)) {
+return true;
+}
 			return parItemStack != null
 					&& (parItemStack.getItem() == Items.potionitem || parItemStack.getItem() == Items.glass_bottle);
 		}

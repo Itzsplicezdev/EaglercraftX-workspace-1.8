@@ -531,6 +531,7 @@ public class ModelBakery {
 		}
 
 		hashset.addAll(LOCATIONS_BUILTIN_TEXTURES);
+hylex.ModFluids.addTextures(hashset);
 		return hashset;
 	}
 

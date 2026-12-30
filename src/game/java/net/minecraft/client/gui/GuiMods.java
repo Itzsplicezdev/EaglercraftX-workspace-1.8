@@ -59,6 +59,7 @@ public class GuiMods extends GuiScreen {
 		this.searchField.setFocused(true);
 		this.searchField.setText(oldText);
 		this.buttonList.add(new GuiButton(0, this.width / 2 - 100, this.height - 28, 200, 20, "Done"));
+this.buttonList.add(new GuiButton(1, this.width / 2 + 104, this.height - 28, 60, 20, "Config"));
 		refilter();
 	}
 
@@ -94,6 +95,12 @@ public class GuiMods extends GuiScreen {
 	}
 
 	protected void actionPerformed(GuiButton button) {
+if (button.id == 1 && this.selected != null) {
+hylex.ModConfig config = hylex.ModConfig.forMod(this.selected.name);
+if (config != null) {
+this.mc.displayGuiScreen(new hylex.GuiModConfig(this, config));
+}
+}
 		if (button.id == 0) {
 			this.mc.displayGuiScreen(this.parentScreen);
 		}
@@ -228,6 +235,12 @@ public class GuiMods extends GuiScreen {
 					GuiTheme.MUTED);
 		}
 
+for (int b = 0; b < this.buttonList.size(); ++b) {
+GuiButton button = (GuiButton) this.buttonList.get(b);
+if (button.id == 1) {
+button.enabled = this.selected != null && hylex.ModConfig.forMod(this.selected.name) != null;
+}
+}
 		super.drawScreen(mouseX, mouseY, partialTicks);
 	}
 }

@@ -694,6 +694,11 @@ public class EntityVillager extends EntityAgeable implements IMerchant, INpc {
 	}
 
 	private void populateBuyingList() {
+this.hylexPopulateBuyingList();
+hylex.ModTrades.apply(this, this.buyingList, this.getProfession(), this.careerId, this.careerLevel);
+}
+
+private void hylexPopulateBuyingList() {
 		List<List<List<EntityVillager.ITradeList>>> aentityvillager$itradelist = DEFAULT_TRADE_LIST_MAP
 				.get(this.getProfession());
 		if (this.careerId != 0 && this.careerLevel != 0) {

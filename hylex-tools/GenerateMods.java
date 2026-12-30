@@ -259,9 +259,12 @@ public class GenerateMods {
 		List<String> listeners = new ArrayList<String>();
 		List<String> hooks = new ArrayList<String>();
 		List<String> guis = new ArrayList<String>();
+		List<String> mains = new ArrayList<String>();
 		Path srcRoot = Paths.get(args.length > 3 ? args[3] : defaultSrcRoot(outFile));
 		Map<String, DimDef> dims = new TreeMap<String, DimDef>();
 		prescanDimensions(jars);
+Extras.prescan(jars);
+		lockDimensionIds();
 		int count = 0;
 		for (Path jar : jars) {
 			Properties props = readMeta(jar);
@@ -301,6 +304,9 @@ public class GenerateMods {
 			readListeners(props, listeners);
 			readHooks(props, hooks);
 			readGuis(props, guis);
+			readMains(props, mains);
+Extras.read(props, jar);
+Content.read(props, jar);
 			readOres(props, jar, ores);
 			readFuel(props, jar, fuels);
 			readDimensions(props, jar, dims);
@@ -309,6 +315,9 @@ public class GenerateMods {
 		assignIds(items, blocks);
 		checkMobs(mobs, items);
 		assignMobIds(mobs);
+		lockIds(items, blocks, mobs);
+Extras.lockIds();
+Extras.assets(assets);
 		addDefaults(assets, items, blocks);
 		checkMobAssets(assets, sources, mobs);
 		checkClasses(items, blocks, sources);
@@ -352,6 +361,9 @@ public class GenerateMods {
 		writeRecipes(outFile.resolveSibling("GeneratedRecipes.java"), recipes);
 		writeHooks(outFile.resolveSibling("GeneratedHooks.java"), hooks);
 		writeGuis(outFile.resolveSibling("GeneratedGuis.java"), guis);
+		writeMains(outFile.resolveSibling("GeneratedMains.java"), mains, sources);
+Extras.write(outFile);
+Content.write(outFile);
 		writeAssets(resRoot, assets, srcRoot, sources);
 		writeSounds(resRoot, sounds);
 	}
@@ -710,6 +722,9 @@ public class GenerateMods {
 	}
 
 	private static String tabOf(String s) {
+if (Extras.TABS.containsKey(s)) {
+return "hylex.ModTabs.get(" + lit(s) + ")";
+}
 		String[] ok = { "block", "decorations", "redstone", "transport", "misc", "food", "tools", "combat", "brewing",
 				"materials" };
 		for (String o : ok) {
@@ -1003,6 +1018,7 @@ public class GenerateMods {
 		sb.append("\t\treturn null;\n\t}\n");
 		sb.append("\n\t/** Called at the end of Item.registerItems(). */\n\tpublic static void registerAll() {\n");
 		sb.append("\t\tGeneratedBlocks.registerItemBlocks();\n");
+sb.append("\t\tGeneratedFluids.registerItems();\n");
 		for (String g : gear) {
 			sb.append("\t\t").append(g).append("\n");
 		}
@@ -1049,12 +1065,12 @@ public class GenerateMods {
 			sb.append("\t\t\tf.setUnlocalizedName(").append(lit("hylex_" + d.id)).append(");\n");
 			sb.append("\t\t\tf.setMaxStackSize(").append(d.stack).append(");\n");
 			if (d.type.equals("seeds") || d.type.equals("material")) {
-				sb.append("\t\t\tf.setCreativeTab(CreativeTabs.tabMaterials);\n");
+				sb.append("\t\t\tf.setCreativeTab(").append(d.tab.isEmpty() ? "CreativeTabs.tabMaterials" : tabOf(d.tab)).append(");\n");
 			} else {
 				if (d.alwaysEdible) {
 					sb.append("\t\t\tf.setAlwaysEdible();\n");
 				}
-				sb.append("\t\t\tf.setCreativeTab(CreativeTabs.tabFood);\n");
+				sb.append("\t\t\tf.setCreativeTab(").append(d.tab.isEmpty() ? "CreativeTabs.tabFood" : tabOf(d.tab)).append(");\n");
 			}
 			sb.append("\t\t\titem_").append(d.id).append(" = f;\n");
 			sb.append("\t\t\tItem.registerModItem(").append(d.numId).append(", ").append(lit(d.id)).append(", f);\n");
@@ -1064,6 +1080,7 @@ public class GenerateMods {
 		sb.append("\t/** Called at the end of RenderItem.registerItems(). */\n");
 		sb.append("\tpublic static void registerModels(RenderItem renderItem) {\n");
 		sb.append("\t\tGeneratedBlocks.registerModels(renderItem);\n");
+sb.append("\t\tGeneratedFluids.registerModels(renderItem);\n");
 		for (ItemDef d : items.values()) {
 			sb.append("\t\trenderItem.getItemModelMesher().register(item_").append(d.id)
 					.append(", 0, new ModelResourceLocation(").append(lit(d.id)).append(", \"inventory\"));\n");
@@ -1105,6 +1122,7 @@ public class GenerateMods {
 		sb.append("\t\treturn null;\n\t}\n");
 		sb.append("\n\t/** Called from Block.registerBlocks(), before the block state ids are built. */\n");
 		sb.append("\tpublic static void registerAll() {\n");
+sb.append("\t\tGeneratedFluids.registerBlocks();\n");
 		for (BlockDef d : blocks.values()) {
 			sb.append("\t\t{\n");
 			if (!d.crop && !d.plant && !d.cls.isEmpty()) {
@@ -1344,6 +1362,36 @@ public class GenerateMods {
 						+ d.cls.replace('.', '/') + ".java inside a jar (fine only if it already exists in the game)");
 			}
 		}
+	}
+
+	private static void readMains(Properties p, List<String> out) {
+		for (String c : ids(p, "main")) {
+			if (c.matches("[A-Za-z0-9_.$]+")) {
+				if (!out.contains(c)) {
+					out.add(c);
+				}
+			} else {
+				System.out.println("[Hylex] WARNING: main '" + c + "' ignored (needs a full class name like my.pkg.MyMod)");
+			}
+		}
+	}
+
+	private static void writeMains(Path file, List<String> mains, Map<String, byte[]> sources) throws Exception {
+		StringBuilder sb = new StringBuilder();
+		sb.append("package hylex;\n\n");
+		sb.append("final class GeneratedMains {\n\n");
+		sb.append("\tprivate GeneratedMains() {\n\t}\n\n");
+		sb.append("\tstatic void registerAll() {\n");
+		for (String c : mains) {
+			if (!sources.containsKey(c.replace('.', '/') + ".java")) {
+				System.out.println("[Hylex] WARNING: main " + c + " has no java/" + c.replace('.', '/')
+						+ ".java inside a jar (fine only if it already exists in the game)");
+			}
+			sb.append("\t\tModMains.add(new ").append(c).append("());\n");
+		}
+		sb.append("\t}\n}\n");
+		Files.write(file, sb.toString().getBytes(StandardCharsets.UTF_8));
+		System.out.println("[Hylex] Wrote " + mains.size() + " main class(es) to " + file);
 	}
 
 	private static void readGuis(Properties p, List<String> out) {
@@ -3648,13 +3696,116 @@ public class GenerateMods {
 		System.out.println("[Hylex] Wrote " + crafting + " crafting and " + smelting + " smelting recipe(s) to " + file);
 	}
 
+	private static final String ID_LOCK = "hylex-tools/ids.properties";
+	private static final String ORIGINALS = "hylex-tools/originals";
+
+	private static Properties readLock() throws Exception {
+		Properties p = new Properties();
+		Path f = Paths.get(ID_LOCK);
+		if (Files.isRegularFile(f)) {
+			try (InputStream in = Files.newInputStream(f)) {
+				p.load(in);
+			}
+		}
+		return p;
+	}
+
+	private static void writeLock(Properties p) throws Exception {
+		List<String> lines = new ArrayList<String>();
+		for (String key : p.stringPropertyNames()) {
+			lines.add(key + "=" + p.getProperty(key));
+		}
+		Collections.sort(lines);
+		Path f = Paths.get(ID_LOCK);
+		Files.createDirectories(f.getParent());
+		Files.write(f, lines, StandardCharsets.UTF_8);
+	}
+
+	private static Set<Integer> lockedValues(Properties lock, String kind) {
+		Set<Integer> used = new HashSet<Integer>();
+		for (String key : lock.stringPropertyNames()) {
+			if (key.startsWith(kind + ".")) {
+				used.add(Integer.valueOf(lock.getProperty(key).trim()));
+			}
+		}
+		return used;
+	}
+
+	private static int lockedId(Properties lock, Set<Integer> used, String kind, String id, int wanted, int min,
+			int max) {
+		String key = kind + "." + id;
+		String saved = lock.getProperty(key);
+		if (saved != null) {
+			return Integer.parseInt(saved.trim());
+		}
+		int n = wanted;
+		while (!used.add(Integer.valueOf(n))) {
+			n = n + 1 > max ? min : n + 1;
+		}
+		lock.setProperty(key, String.valueOf(n));
+		return n;
+	}
+
+	private static void lockIds(Map<String, ItemDef> items, Map<String, BlockDef> blocks, Map<String, MobDef> mobs)
+			throws Exception {
+		Properties lock = readLock();
+		Set<Integer> used = lockedValues(lock, "item");
+		for (ItemDef d : items.values()) {
+			d.numId = lockedId(lock, used, "item", d.id, d.numId, ITEM_ID_MIN, ITEM_ID_MAX);
+		}
+		used = lockedValues(lock, "block");
+		for (BlockDef d : blocks.values()) {
+			d.numId = lockedId(lock, used, "block", d.id, d.numId, BLOCK_ID_MIN, BLOCK_ID_MAX);
+		}
+		used = lockedValues(lock, "mob");
+		for (MobDef d : mobs.values()) {
+			d.numId = lockedId(lock, used, "mob", d.id, d.numId, MOB_ID_MIN, MOB_ID_MAX);
+		}
+		writeLock(lock);
+	}
+
+	private static void lockDimensionIds() throws Exception {
+		Properties lock = readLock();
+		Set<Integer> used = lockedValues(lock, "dimension");
+		for (Map.Entry<String, Integer> e : DIM_IDS.entrySet()) {
+			e.setValue(Integer.valueOf(lockedId(lock, used, "dimension", e.getKey(), e.getValue().intValue(), 3, 127)));
+		}
+		writeLock(lock);
+	}
+
+	private static Path originalOf(String file) {
+		String name = file.replace('\\', '/').replace(":", "");
+		while (name.startsWith("/")) {
+			name = name.substring(1);
+		}
+		return Paths.get(ORIGINALS).resolve(name);
+	}
+
+	private static void keepOriginal(Path out) throws Exception {
+		Path backup = originalOf(out.toString());
+		if (Files.isRegularFile(out) && !Files.exists(backup)) {
+			Files.createDirectories(backup.getParent());
+			Files.copy(out, backup);
+		}
+	}
+
+	private static boolean restoreOrDelete(String line) throws Exception {
+		Path target = Paths.get(line);
+		Path backup = originalOf(line);
+		if (Files.isRegularFile(backup)) {
+			Files.move(backup, target, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+			return true;
+		}
+		return Files.deleteIfExists(target);
+	}
+
 	private static void writeAssets(Path resRoot, Map<String, byte[]> assets, Path srcRoot,
 			Map<String, byte[]> sources) throws Exception {
 		Path manifest = Paths.get(MANIFEST);
 		if (Files.isRegularFile(manifest)) {
 			for (String line : Files.readAllLines(manifest, StandardCharsets.UTF_8)) {
 				line = line.trim();
-				if (!line.isEmpty() && Files.deleteIfExists(Paths.get(line))) {
+				if (!line.isEmpty() && restoreOrDelete(line)) {
 					System.out.println("[Hylex] Removed old file " + line);
 				}
 			}
@@ -3666,6 +3817,11 @@ public class GenerateMods {
 		for (Map.Entry<String, byte[]> a : sources.entrySet()) {
 			Path out = srcRoot.resolve(a.getKey()).normalize();
 			if (!out.startsWith(srcRoot.normalize())) {
+				continue;
+			}
+			if (Files.exists(out)) {
+				System.out.println("[Hylex] ERROR: jar source " + a.getKey() + " would overwrite "
+						+ out + ", skipped");
 				continue;
 			}
 			Files.createDirectories(out.getParent());
@@ -3682,6 +3838,7 @@ public class GenerateMods {
 				for (Map.Entry<String, byte[]> a : assets.entrySet()) {
 					Path out = resRoot.resolve(a.getKey());
 					Files.createDirectories(out.getParent());
+					keepOriginal(out);
 					Files.write(out, a.getValue());
 					generated.add(out.toString());
 					System.out.println("[Hylex] Asset " + a.getKey());
@@ -3763,5 +3920,254 @@ public class GenerateMods {
 			}
 		}
 		return sb.append('"').toString();
+	}
+
+	private static final class Extras {
+		static final Map<String, String[]> TABS = new TreeMap<String, String[]>();
+		static final Map<String, String[]> FLUIDS = new TreeMap<String, String[]>();
+		static final Map<String, String[]> BREWING = new TreeMap<String, String[]>();
+		static final Map<String, String[]> ANVIL = new TreeMap<String, String[]>();
+		static final Map<String, String> CONFIGS = new TreeMap<String, String>();
+		static final Map<String, Integer> NUM = new TreeMap<String, Integer>();
+
+		static String get(Properties p, String key, String def) {
+			return p.getProperty(key, def).trim();
+		}
+
+		static void prescan(List<Path> jars) throws Exception {
+			for (Path jar : jars) {
+				Properties p = readMeta(jar);
+				if (p == null) {
+					continue;
+				}
+				for (String id : ids(p, "tabs")) {
+					if (validId(id, "tab", jar) && tabOf(id) == null) {
+						TABS.put(id, new String[] { get(p, "tab." + id + ".name", id), get(p, "tab." + id + ".icon", "") });
+					}
+				}
+			}
+		}
+
+		static void read(Properties p, Path jar) {
+			for (String id : ids(p, "fluids")) {
+				if (!validId(id, "fluid", jar)) {
+					continue;
+				}
+				String k = "fluid." + id + ".";
+				try {
+					int fog = Integer.decode(get(p, k + "fogColor", "0x3355AA")) & 0xFFFFFF;
+					FLUIDS.put(id, new String[] { get(p, k + "name", id),
+							"" + Math.max(1, Integer.parseInt(get(p, k + "tickRate", "5"))),
+							"" + Math.max(1, Math.min(7, Integer.parseInt(get(p, k + "spread", "1")))),
+							"" + Math.max(0, Math.min(15, Integer.parseInt(get(p, k + "light", "0")))),
+							"" + fog, "" + Integer.parseInt(get(p, k + "burn", "0")),
+							"" + Boolean.parseBoolean(get(p, k + "infinite", "false")),
+							"" + Float.parseFloat(get(p, k + "drag", "0.8")),
+							"" + Float.parseFloat(get(p, k + "damage", "0")),
+							"" + Float.parseFloat(get(p, k + "fogDensity", "0.1")) });
+				} catch (NumberFormatException e) {
+					System.out.println("[Hylex] SKIPPED fluid '" + id + "' (bad number)");
+				}
+			}
+			for (String id : ids(p, "brewing")) {
+				String k = "brew." + id + ".";
+				BREWING.put(id, new String[] { get(p, k + "input", ""), get(p, k + "ingredient", ""), get(p, k + "result", "") });
+			}
+			for (String id : ids(p, "anvil")) {
+				String k = "anvil." + id + ".";
+				String cost = get(p, k + "cost", "1");
+				ANVIL.put(id, new String[] { get(p, k + "left", ""), get(p, k + "right", ""), get(p, k + "result", ""),
+						cost.matches("[0-9]{1,2}") ? cost : "1" });
+			}
+			for (String id : ids(p, "config")) {
+				if (!validId(id, "config", jar)) {
+					continue;
+				}
+				String prefix = "config." + id + ".";
+				List<String> keys = new ArrayList<String>();
+				for (String key : p.stringPropertyNames()) {
+					if (key.startsWith(prefix)) {
+						keys.add(key.substring(prefix.length()));
+					}
+				}
+				Collections.sort(keys);
+				List<String> defs = new ArrayList<String>();
+				for (String key : keys) {
+					defs.add(get(p, prefix + key, ""));
+				}
+				CONFIGS.put(id, lit(id) + ", " + lit(get(p, "name", id)) + ", " + strArray(keys) + ", " + strArray(defs));
+			}
+		}
+
+		static void assets(Map<String, byte[]> assets) {
+			for (String id : FLUIDS.keySet()) {
+				for (String t : new String[] { "textures/blocks/" + id + "_still.png", "textures/blocks/" + id + "_flow.png",
+						"textures/items/" + id + "_bucket.png" }) {
+					if (!assets.containsKey(t)) {
+						System.out.println("[Hylex] WARNING: fluid '" + id + "' has no " + t);
+					}
+				}
+				for (String name : new String[] { id, "flowing_" + id }) {
+					StringBuilder sb = new StringBuilder("{ \"variants\": {");
+					for (int i = 0; i < 16; ++i) {
+						sb.append(i > 0 ? "," : "").append("\"level=" + i + "\": { \"model\": \"" + id + "\" }");
+					}
+					assets.put("blockstates/" + name + ".json", sb.append("} }").toString().getBytes(StandardCharsets.UTF_8));
+				}
+				assets.put("models/block/" + id + ".json", ("{ \"textures\": { \"particle\": \"blocks/" + id + "_still\" } }")
+						.getBytes(StandardCharsets.UTF_8));
+			}
+		}
+
+		static void lockIds() throws Exception {
+			Properties lock = readLock();
+			Set<Integer> blockIds = lockedValues(lock, "block");
+			for (int i = 2256; i <= 2267; ++i) {
+				blockIds.add(i);
+			}
+			Set<Integer> itemIds = lockedValues(lock, "item");
+			for (String id : FLUIDS.keySet()) {
+				for (String name : new String[] { id, "flowing_" + id }) {
+					int wanted = BLOCK_ID_MIN + (name.hashCode() & 0x7FFFFFFF) % (BLOCK_ID_MAX - BLOCK_ID_MIN);
+					NUM.put(name, lockedId(lock, blockIds, "block", name, wanted, BLOCK_ID_MIN, BLOCK_ID_MAX));
+				}
+				String bucket = id + "_bucket";
+				int wanted = ITEM_ID_MIN + (bucket.hashCode() & 0x7FFFFFFF) % (ITEM_ID_MAX - ITEM_ID_MIN);
+				NUM.put(bucket, lockedId(lock, itemIds, "item", bucket, wanted, ITEM_ID_MIN, ITEM_ID_MAX));
+			}
+			writeLock(lock);
+		}
+
+		static void save(Path outFile, String name, String body) throws Exception {
+			Files.write(outFile.resolveSibling(name + ".java"),
+					("package hylex;\n\n// AUTO-GENERATED by GenerateMods.java\n" + body).getBytes(StandardCharsets.UTF_8));
+		}
+
+		static void simple(Path outFile, String name, String lines) throws Exception {
+			save(outFile, name, "final class " + name + " {\n\n\tstatic void registerAll() {\n" + lines + "\t}\n}\n");
+		}
+
+		static void write(Path outFile) throws Exception {
+			StringBuilder blocks = new StringBuilder(), buckets = new StringBuilder();
+			for (Map.Entry<String, String[]> e : FLUIDS.entrySet()) {
+				String id = e.getKey();
+				String[] f = e.getValue();
+				blocks.append("\t\t{\n\t\t\tModFluids.Fluid f = new ModFluids.Fluid(" + lit(id) + ", " + lit(f[0]) + ");\n");
+				String[] fields = { "tickRate", "spread", "light", "fogColor", "burn", "infinite", "drag", "damage", "fogDensity" };
+				for (int i = 0; i < fields.length; ++i) {
+					blocks.append("\t\t\tf." + fields[i] + " = " + f[i + 1] + (i >= 6 ? "F" : "") + ";\n");
+				}
+				blocks.append("\t\t\tModFluids.registerBlocks(f, " + NUM.get(id) + ", " + NUM.get("flowing_" + id) + ");\n\t\t}\n");
+				buckets.append(NUM.get(id + "_bucket") + ", ");
+			}
+			save(outFile, "GeneratedFluids", "import net.minecraft.client.renderer.entity.RenderItem;\n\n"
+					+ "final class GeneratedFluids {\n\n\tstatic void registerBlocks() {\n" + blocks
+					+ "\t}\n\n\tstatic void registerItems() {\n\t\tModFluids.registerBuckets(new int[] { " + buckets
+					+ "});\n\t}\n\n\tstatic void registerModels(RenderItem renderItem) {\n\t\tModFluids.registerModels(renderItem);\n\t}\n}\n");
+			StringBuilder s = new StringBuilder();
+			for (Map.Entry<String, String[]> e : TABS.entrySet()) {
+				s.append("\t\tModTabs.register(" + lit(e.getKey()) + ", " + lit(e.getValue()[0]) + ", " + lit(e.getValue()[1]) + ");\n");
+			}
+			simple(outFile, "GeneratedTabs", s.toString());
+			s = new StringBuilder();
+			for (String[] b : BREWING.values()) {
+				s.append("\t\tModBrewing.add(" + lit(b[0]) + ", " + lit(b[1]) + ", " + lit(b[2]) + ");\n");
+			}
+			simple(outFile, "GeneratedBrewing", s.toString());
+			s = new StringBuilder();
+			for (String[] a : ANVIL.values()) {
+				s.append("\t\tModAnvil.add(" + lit(a[0]) + ", " + lit(a[1]) + ", " + lit(a[2]) + ", " + a[3] + ");\n");
+			}
+			simple(outFile, "GeneratedAnvil", s.toString());
+			s = new StringBuilder();
+			for (String c : CONFIGS.values()) {
+				s.append("\t\tModConfig.declare(" + c + ");\n");
+			}
+			simple(outFile, "GeneratedConfigs", s.toString());
+			System.out.println("[Hylex] Wrote " + FLUIDS.size() + " fluid(s), " + TABS.size() + " tab(s), " + BREWING.size()
+					+ " brewing, " + ANVIL.size() + " anvil, " + CONFIGS.size() + " config(s)");
+		}
+	}
+
+	private static final class Content {
+		static final Map<String, String> DROPS = new TreeMap<String, String>();
+		static final Map<String, String> TRADES = new TreeMap<String, String>();
+		static final Map<String, String> ACHIEVEMENTS = new TreeMap<String, String>();
+
+		static String get(Properties p, String key, String def) {
+			return p.getProperty(key, def).trim();
+		}
+
+		static void read(Properties p, Path jar) {
+			for (String id : ids(p, "drops")) {
+				String k = "drop." + id + ".";
+				try {
+					String from = get(p, k + "from", "").toLowerCase();
+					String item = get(p, k + "item", "");
+					if (from.isEmpty() || item.isEmpty()) {
+						System.out.println("[Hylex] SKIPPED drop '" + id + "' (needs from and item)");
+						continue;
+					}
+					String[] count = get(p, k + "count", "1").split("-");
+					int min = Integer.parseInt(count[0].trim());
+					int max = count.length > 1 ? Integer.parseInt(count[1].trim()) : min;
+					DROPS.put(id, lit(from) + ", " + lit(item) + ", " + min + ", " + max + ", "
+							+ Float.parseFloat(get(p, k + "chance", "1")) + "F, "
+							+ Boolean.parseBoolean(get(p, k + "replace", "false")));
+				} catch (NumberFormatException e) {
+					System.out.println("[Hylex] SKIPPED drop '" + id + "' (bad number)");
+				}
+			}
+			List<String> jobs = java.util.Arrays.asList("farmer", "librarian", "priest", "blacksmith", "butcher");
+			for (String id : ids(p, "trades")) {
+				String k = "trade." + id + ".";
+				int job = jobs.indexOf(get(p, k + "profession", "farmer").toLowerCase());
+				try {
+					if (job < 0 || get(p, k + "buy", "").isEmpty() || get(p, k + "sell", "").isEmpty()) {
+						System.out.println("[Hylex] SKIPPED trade '" + id + "' (needs a known profession, buy and sell)");
+						continue;
+					}
+					TRADES.put(id, job + ", " + Integer.parseInt(get(p, k + "career", "0")) + ", "
+							+ Integer.parseInt(get(p, k + "level", "1")) + ", " + lit(get(p, k + "buy", "")) + ", "
+							+ lit(get(p, k + "buy2", "")) + ", " + lit(get(p, k + "sell", "")) + ", "
+							+ Integer.parseInt(get(p, k + "uses", "7")) + ", "
+							+ Float.parseFloat(get(p, k + "chance", "1")) + "F");
+				} catch (NumberFormatException e) {
+					System.out.println("[Hylex] SKIPPED trade '" + id + "' (bad number)");
+				}
+			}
+			for (String id : ids(p, "achievements")) {
+				if (!validId(id, "achievement", jar)) {
+					continue;
+				}
+				String k = "achievement." + id + ".";
+				try {
+					ACHIEVEMENTS.put(id, lit(id) + ", " + lit(get(p, k + "name", id)) + ", " + lit(get(p, k + "desc", "")) + ", "
+							+ lit(get(p, k + "icon", "book")) + ", " + Integer.parseInt(get(p, k + "x", "0")) + ", "
+							+ Integer.parseInt(get(p, k + "y", "0")) + ", " + lit(get(p, k + "parent", "")) + ", "
+							+ lit(get(p, k + "trigger", "").toLowerCase()));
+				} catch (NumberFormatException e) {
+					System.out.println("[Hylex] SKIPPED achievement '" + id + "' (bad x or y)");
+				}
+			}
+		}
+
+		static void save(Path outFile, String name, String call, Map<String, String> entries) throws Exception {
+			StringBuilder sb = new StringBuilder("package hylex;\n\n// AUTO-GENERATED by GenerateMods.java\n");
+			sb.append("final class " + name + " {\n\n\tstatic void registerAll() {\n");
+			for (String args : entries.values()) {
+				sb.append("\t\t" + call + "(" + args + ");\n");
+			}
+			sb.append("\t}\n}\n");
+			Files.write(outFile.resolveSibling(name + ".java"), sb.toString().getBytes(StandardCharsets.UTF_8));
+		}
+
+		static void write(Path outFile) throws Exception {
+			save(outFile, "GeneratedDrops", "ModDrops.add", DROPS);
+			save(outFile, "GeneratedTrades", "ModTrades.add", TRADES);
+			save(outFile, "GeneratedAchievements", "ModAchievements.add", ACHIEVEMENTS);
+			System.out.println("[Hylex] Wrote " + DROPS.size() + " drop rule(s), " + TRADES.size() + " trade(s), "
+					+ ACHIEVEMENTS.size() + " achievement(s)");
+		}
 	}
 }

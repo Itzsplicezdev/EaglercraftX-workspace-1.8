@@ -57,6 +57,7 @@ public class RenderChunk {
 	public static int renderChunksUpdated;
 	private BlockPos position;
 	public CompiledChunk compiledChunk = CompiledChunk.DUMMY;
+	public int rebuildVersion;
 	private ChunkCompileTaskGenerator compileTask = null;
 	private final Set<TileEntity> field_181056_j = Sets.newHashSet();
 	private final int index;
@@ -124,6 +125,23 @@ public class RenderChunk {
 		}
 	}
 
+	private boolean lowDetail;
+
+	public void updateDetailLevel(double camX, double camZ) {
+		int limit = net.minecraft.client.settings.PerfSettings.detailDistance;
+		boolean low = false;
+		if (limit > 0) {
+			double dx = this.position.getX() + 8 - camX;
+			double dz = this.position.getZ() + 8 - camZ;
+			double edge = this.lowDetail ? limit : limit + 16;
+			low = dx * dx + dz * dz > edge * edge;
+		}
+		if (low != this.lowDetail) {
+			this.lowDetail = low;
+			this.setNeedsUpdate(true);
+		}
+	}
+
 	public void rebuildChunk(float x, float y, float z, ChunkCompileTaskGenerator generator) {
 		if (compiledChunk == CompiledChunk.DUMMY) {
 			compiledChunk = new CompiledChunk(this);
@@ -140,6 +158,7 @@ public class RenderChunk {
 		}
 
 		regionrendercache = new RegionRenderCache(this.world, blockpos.add(-1, -1, -1), blockpos1.add(1, 1, 1), 1);
+		++this.rebuildVersion;
 		generator.setCompiledChunk(compiledChunk);
 
 		VisGraph visgraph = new VisGraph();
@@ -149,9 +168,16 @@ public class RenderChunk {
 			boolean[] aboolean = new boolean[EnumWorldBlockLayer._VALUES.length];
 			BlockRendererDispatcher blockrendererdispatcher = Minecraft.getMinecraft().getBlockRendererDispatcher();
 
+			net.minecraft.client.settings.PerfSettings.buildingLowDetail = this.lowDetail;
 			for (BlockPos blockpos$mutableblockpos : BlockPos.getAllInBoxMutable(blockpos, blockpos1)) {
 				IBlockState iblockstate = regionrendercache.getBlockStateFaster(blockpos$mutableblockpos);
 				Block block = iblockstate.getBlock();
+				if (this.lowDetail && (block instanceof net.minecraft.block.BlockTallGrass
+						|| block instanceof net.minecraft.block.BlockFlower
+						|| block instanceof net.minecraft.block.BlockDoublePlant
+						|| block instanceof net.minecraft.block.BlockDeadBush)) {
+					continue;
+				}
 				if (block.isOpaqueCube()) {
 					visgraph.func_178606_a(blockpos$mutableblockpos);
 				}
@@ -195,6 +221,7 @@ public class RenderChunk {
 				}
 			}
 
+			net.minecraft.client.settings.PerfSettings.buildingLowDetail = false;
 			EnumWorldBlockLayer[] layers = EnumWorldBlockLayer._VALUES;
 			for (int i = 0; i < layers.length; ++i) {
 				EnumWorldBlockLayer enumworldblocklayer = layers[i];

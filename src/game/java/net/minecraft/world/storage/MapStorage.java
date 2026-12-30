@@ -61,6 +61,8 @@ public class MapStorage {
 		storageProviders.put(MapGenStructureData.class, MapGenStructureData::new);
 		storageProviders.put(ScoreboardSaveData.class, ScoreboardSaveData::new);
 		storageProviders.put(VillageCollection.class, VillageCollection::new);
+		storageProviders.put(hylex.ModSaveData.class, hylex.ModSaveData::new);
+		storageProviders.put(hylex.ModWorldData.class, hylex.ModWorldData::new);
 	}
 
 	public MapStorage(ISaveHandler saveHandlerIn) {

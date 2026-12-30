@@ -254,6 +254,10 @@ public class ItemInWorldManager {
 				}
 			}
 
+			if (!hylex.ModBusHooks.allowBreak(this.theWorld, this.thisPlayerMP, blockpos, iblockstate)) {
+				return false;
+			}
+
 			this.theWorld.playAuxSFXAtEntity(this.thisPlayerMP, 2001, blockpos, Block.getStateId(iblockstate));
 			boolean flag1 = this.removeBlock(blockpos);
 			if (this.isCreative()) {
@@ -286,6 +290,9 @@ public class ItemInWorldManager {
 		if (this.gameType == WorldSettings.GameType.SPECTATOR) {
 			return false;
 		} else {
+			if (!hylex.ModBusHooks.allowUse(world, entityplayer, itemstack)) {
+				return false;
+			}
 			int i = itemstack.stackSize;
 			int j = itemstack.getMetadata();
 			ItemStack itemstack1 = itemstack.useItemRightClick(world, entityplayer);
@@ -319,6 +326,9 @@ public class ItemInWorldManager {
 	 */
 	public boolean activateBlockOrUseItem(EntityPlayer entityplayer, World world, ItemStack itemstack,
 			BlockPos blockpos, EnumFacing enumfacing, float f, float f1, float f2) {
+		if (!hylex.ModBusHooks.allowInteract(world, entityplayer, itemstack, blockpos, enumfacing)) {
+			return false;
+		}
 		if (this.gameType == WorldSettings.GameType.SPECTATOR) {
 			TileEntity tileentity = world.getTileEntity(blockpos);
 			if (tileentity instanceof ILockableContainer) {
@@ -345,6 +355,10 @@ public class ItemInWorldManager {
 						f1, f2)) {
 					return true;
 				}
+			}
+
+			if (!hylex.ModBusHooks.allowPlace(world, entityplayer, itemstack, blockpos, enumfacing)) {
+				return false;
 			}
 
 			if (itemstack == null) {

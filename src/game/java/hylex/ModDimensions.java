@@ -49,7 +49,7 @@ public final class ModDimensions {
 		});
 		BY_ID.put(Integer.valueOf(d.id), d);
 		BY_NAME.put(d.name, d);
-		ModOres.registerDimension(d.name, d.id); // ore.X.dimension=<name> use this since now it is able to target it so yeah
+		ModOres.registerDimension(d.name, d.id);
 		d.hooks.onRegister(d);
 	}
 

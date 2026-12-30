@@ -70,7 +70,7 @@ public final class ModTerrain {
 		double base = (double) b.skyHeight() + lv * (double) b.skyRange();
 		double top = base + hills.func_151601_a((double) wx * 0.05D, (double) wz * 0.05D) * 2.5D;
 		double edge = Math.min(1.0D, t * 3.0D);
-		top -= (1.0D - edge * edge * (3.0D - 2.0D * edge)) * 3.0D; // rounded rims
+		top -= (1.0D - edge * edge * (3.0D - 2.0D * edge)) * 3.0D;
 		double thick = 3.0D + ((double) b.skyThickness() - 3.0D) * sm;
 		double bottom = top - thick - rough.func_151601_a((double) wx * 0.12D, (double) wz * 0.12D) * 2.5D * sm;
 		int ti = Math.min(250, (int) Math.round(top));

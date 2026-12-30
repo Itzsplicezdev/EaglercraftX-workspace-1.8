@@ -927,6 +927,10 @@ public abstract class World implements IBlockAccess {
 		if (!flag && !this.isChunkLoaded(i, j, true)) {
 			return false;
 		} else {
+			if (!hylex.ModBusHooks.allowSpawn(this, entityIn)) {
+				return false;
+			}
+
 			if (entityIn instanceof EntityPlayer) {
 				EntityPlayer entityplayer = (EntityPlayer) entityIn;
 				this.playerEntities.add(entityplayer);
@@ -936,6 +940,7 @@ public abstract class World implements IBlockAccess {
 			this.getChunkFromChunkCoords(i, j).addEntity(entityIn);
 			this.loadedEntityList.add(entityIn);
 			this.onEntityAdded(entityIn);
+			hylex.ModBusHooks.joined(this, entityIn);
 			return true;
 		}
 	}
@@ -948,6 +953,7 @@ public abstract class World implements IBlockAccess {
 	}
 
 	protected void onEntityRemoved(Entity entityIn) {
+		hylex.ModEntityHooks.removed(this, entityIn);
 		for (int i = 0; i < this.worldAccesses.size(); ++i) {
 			((IWorldAccess) this.worldAccesses.get(i)).onEntityRemoved(entityIn);
 		}
@@ -2441,6 +2447,7 @@ public abstract class World implements IBlockAccess {
 
 		for (Entity entity : entityCollection) {
 			this.onEntityAdded(entity);
+			hylex.ModBusHooks.joined(this, entity);
 		}
 
 	}
@@ -2697,6 +2704,7 @@ public abstract class World implements IBlockAccess {
 
 		if (!this.loadedEntityList.contains(entityIn)) {
 			this.loadedEntityList.add(entityIn);
+			hylex.ModBusHooks.joined(this, entityIn);
 		}
 
 	}

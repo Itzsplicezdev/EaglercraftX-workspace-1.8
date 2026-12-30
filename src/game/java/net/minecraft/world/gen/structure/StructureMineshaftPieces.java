@@ -287,6 +287,7 @@ public class StructureMineshaftPieces {
 						(double) ((float) blockpos.getX() + 0.5F), (double) ((float) blockpos.getY() + 0.5F),
 						(double) ((float) blockpos.getZ() + 0.5F));
 				WeightedRandomChestContent.generateChestContents(rand, listIn, entityminecartchest, max);
+hylex.ModDrops.chest("mineshaft", entityminecartchest, rand);
 				worldIn.spawnEntityInWorld(entityminecartchest);
 				return true;
 			} else {

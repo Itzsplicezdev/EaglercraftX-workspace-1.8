@@ -443,7 +443,9 @@ public abstract class GuiScreen extends Gui implements GuiYesNoCallback {
 				if (guibutton.mousePressed(this.mc, parInt1, parInt2)) {
 					this.selectedButton = guibutton;
 					guibutton.playPressSound(this.mc.getSoundHandler());
-					this.actionPerformed(guibutton);
+					if (!hylex.ModGuiEvents.click(this, guibutton)) {
+this.actionPerformed(guibutton);
+}
 				}
 			}
 		}
@@ -465,6 +467,10 @@ public abstract class GuiScreen extends Gui implements GuiYesNoCallback {
 	protected void actionPerformed(GuiButton parGuiButton) {
 	}
 
+public java.util.List<GuiButton> hylexButtons() {
+return this.buttonList;
+}
+
 	public void setWorldAndResolution(Minecraft mc, int width, int height) {
 		this.mc = mc;
 		this.itemRender = mc.getRenderItem();
@@ -473,6 +479,7 @@ public abstract class GuiScreen extends Gui implements GuiYesNoCallback {
 		this.height = height;
 		this.buttonList.clear();
 		this.initGui();
+hylex.ModGuiEvents.init(this);
 	}
 
 	public void initGui() {
@@ -615,7 +622,9 @@ public abstract class GuiScreen extends Gui implements GuiYesNoCallback {
 
 	public void handleKeyboardInput() throws IOException {
 		if (Keyboard.getEventKeyState()) {
-			this.keyTyped(Keyboard.getEventCharacter(), Keyboard.getEventKey());
+			if (!hylex.ModGuiEvents.key(this, Keyboard.getEventCharacter(), Keyboard.getEventKey())) {
+this.keyTyped(Keyboard.getEventCharacter(), Keyboard.getEventKey());
+}
 		}
 
 		this.mc.dispatchKeypresses();

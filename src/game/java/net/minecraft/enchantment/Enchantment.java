@@ -37,7 +37,7 @@ import net.minecraft.util.StatCollector;
  */
 public abstract class Enchantment {
 	private static final Enchantment[] enchantmentsList = new Enchantment[256];
-	public static final Enchantment[] enchantmentsBookList;
+	public static Enchantment[] enchantmentsBookList;
 	private static final Map<ResourceLocation, Enchantment> locationEnchantments = Maps.newHashMap();
 	public static final Enchantment protection = new EnchantmentProtection(0, new ResourceLocation("protection"), 10,
 			0);
@@ -279,5 +279,11 @@ public abstract class Enchantment {
 		}
 
 		enchantmentsBookList = (Enchantment[]) arraylist.toArray(new Enchantment[arraylist.size()]);
+	}
+
+	protected static void addToBookList(Enchantment e) {
+		Enchantment[] list = java.util.Arrays.copyOf(enchantmentsBookList, enchantmentsBookList.length + 1);
+		list[list.length - 1] = e;
+		enchantmentsBookList = list;
 	}
 }

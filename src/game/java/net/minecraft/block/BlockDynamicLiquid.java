@@ -51,6 +51,9 @@ public class BlockDynamicLiquid extends BlockLiquid {
 			b0 = 2;
 		}
 
+if (this.blockMaterial instanceof hylex.ModFluidMaterial) {
+b0 = (byte) ((hylex.ModFluidMaterial) this.blockMaterial).fluid.spread;
+}
 		int j = this.tickRate(world);
 		if (i > 0) {
 			int k = -100;
@@ -76,7 +79,8 @@ public class BlockDynamicLiquid extends BlockLiquid {
 				}
 			}
 
-			if (this.adjacentSourceBlocks >= 2 && this.blockMaterial == Material.water) {
+			if (this.adjacentSourceBlocks >= 2
+&& (this.blockMaterial == Material.water || hylex.ModFluids.infinite(this.blockMaterial))) {
 				IBlockState iblockstate2 = world.getBlockState(blockpos.down());
 				if (iblockstate2.getBlock().getMaterial().isSolid()) {
 					l = 0;
@@ -247,7 +251,8 @@ public class BlockDynamicLiquid extends BlockLiquid {
 
 	private boolean canFlowInto(World worldIn, BlockPos pos, IBlockState state) {
 		Material material = state.getBlock().getMaterial();
-		return material != this.blockMaterial && material != Material.lava && !this.isBlocked(worldIn, pos, state);
+		return material != this.blockMaterial && material != Material.lava
+&& !hylex.ModFluids.clashes(this.blockMaterial, material) && !this.isBlocked(worldIn, pos, state);
 	}
 
 	public void onBlockAdded(World world, BlockPos blockpos, IBlockState iblockstate) {

@@ -38,7 +38,6 @@ public class ModBow extends ItemBow {
 		ALL.add(this);
 	}
 
-	/** Called by ModelBakery so the _pulling_N item models of every bow get loaded. */
 	public static void addVariants(Map<Item, List<String>> variantNames) {
 		for (ModBow b : ALL) {
 			List<String> names = new ArrayList<String>();

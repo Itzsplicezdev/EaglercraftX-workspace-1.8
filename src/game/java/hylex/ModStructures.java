@@ -229,7 +229,7 @@ public final class ModStructures {
 				if (i == 1 && j == 1) {
 					continue;
 				}
-				int g = in.dim == 0 || ModDimensions.isSurface(in.dim) ? groundTop(world, xs[i], zs[j]) // Hylex: surface dimensions
+				int g = in.dim == 0 || ModDimensions.isSurface(in.dim) ? groundTop(world, xs[i], zs[j])
 						: floorTop(world, xs[i], zs[j]);
 				if (g >= 0 && g < lowest) {
 					lowest = g;

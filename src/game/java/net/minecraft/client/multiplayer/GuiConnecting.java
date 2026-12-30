@@ -3,6 +3,7 @@ package net.minecraft.client.multiplayer;
 import java.io.IOException;
 import java.util.List;
 
+import hylex.ModLoader;
 import net.lax1dude.eaglercraft.v1_8.EagRuntime;
 import net.lax1dude.eaglercraft.v1_8.cookie.ServerCookieDataStore;
 import net.lax1dude.eaglercraft.v1_8.internal.EnumEaglerConnectionState;
@@ -288,6 +289,13 @@ public class GuiConnecting extends GuiScreen {
 		} else {
 			this.drawCenteredString(this.fontRendererObj, I18n.format("connect.authorizing", new Object[0]),
 					this.width / 2, this.height / 2 - 50, 16777215);
+		}
+
+		int modCount = ModLoader.getMods().size();
+		if (modCount > 0) {
+			this.drawCenteredString(this.fontRendererObj,
+					"Loading mods... (" + modCount + (modCount == 1 ? " mod)" : " mods)"), this.width / 2,
+					this.height / 2 - 36, 10526880);
 		}
 
 		super.drawScreen(i, j, f);

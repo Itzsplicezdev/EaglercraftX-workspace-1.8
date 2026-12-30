@@ -233,6 +233,7 @@ public class GuiContainerCreative extends InventoryEffectRenderer {
 		if (this.mc.playerController.isInCreativeMode()) {
 			super.initGui();
 			this.buttonList.clear();
+hylex.ModTabs.addPageButtons(this.buttonList, this.guiLeft, this.guiTop);
 			Keyboard.enableRepeatEvents(true);
 			this.searchField = new GuiTextField(0, this.fontRendererObj, this.guiLeft + 82, this.guiTop + 6, 89,
 					this.fontRendererObj.FONT_HEIGHT);
@@ -637,6 +638,9 @@ public class GuiContainerCreative extends InventoryEffectRenderer {
 	}
 
 	protected boolean func_147049_a(CreativeTabs parCreativeTabs, int parInt1, int parInt2) {
+if (!hylex.ModTabs.visible(parCreativeTabs)) {
+return false;
+}
 		int i = parCreativeTabs.getTabColumn();
 		int j = 28 * i;
 		int k = 0;
@@ -662,6 +666,9 @@ public class GuiContainerCreative extends InventoryEffectRenderer {
 	 * current mouse y position.
 	 */
 	protected boolean renderCreativeInventoryHoveringText(CreativeTabs parCreativeTabs, int parInt1, int parInt2) {
+if (!hylex.ModTabs.visible(parCreativeTabs)) {
+return false;
+}
 		int i = parCreativeTabs.getTabColumn();
 		int j = 28 * i;
 		int k = 0;
@@ -687,6 +694,9 @@ public class GuiContainerCreative extends InventoryEffectRenderer {
 	}
 
 	protected void func_147051_a(CreativeTabs parCreativeTabs) {
+if (!hylex.ModTabs.visible(parCreativeTabs)) {
+return;
+}
 		boolean flag = parCreativeTabs.getTabIndex() == selectedTabIndex;
 		boolean flag1 = parCreativeTabs.isTabInFirstRow();
 		int i = parCreativeTabs.getTabColumn();
@@ -733,6 +743,7 @@ public class GuiContainerCreative extends InventoryEffectRenderer {
 	 * (Mouse pressed for buttons)
 	 */
 	protected void actionPerformed(GuiButton parGuiButton) {
+hylex.ModTabs.pageButton(parGuiButton.id);
 		if (parGuiButton.id == 0) {
 			this.mc.displayGuiScreen(new GuiAchievements(this, this.mc.thePlayer.getStatFileWriter()));
 		}

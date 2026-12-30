@@ -10,7 +10,7 @@ public class EaglercraftVersion {
 	/// Customize these to fit your fork:
 	
 	public static final String projectForkName = "Hylex Client";
-	public static final String projectForkVersion = "u1";
+	public static final String projectForkVersion = "u2";
 	public static final String projectForkVendor = "Itzsplicez";
 	
 	public static final String projectForkURL = "https://gitlab.com/Itzsplicez/hylex";
@@ -18,15 +18,15 @@ public class EaglercraftVersion {
 	//////////////////////////////////////////////////////////////////////
 	
 	public static final String projectOriginName = "Hylex Client";
-	public static final String projectOriginAuthor = "u1";
+	public static final String projectOriginAuthor = "u2";
 	public static final String projectOriginRevision = "1.8";
-	public static final String projectOriginVersion = "u1";
+	public static final String projectOriginVersion = "u2";
 	
 	public static final String projectOriginURL = "https://gitlab.com/Itzsplicez/hylex"; // rest in peace
 	
 	// EPK Version Identifier
 	
-	public static final String EPKVersionIdentifier = "u1"; // Set to null to disable EPK version check
+	public static final String EPKVersionIdentifier = "u2"; // Set to null to disable EPK version check
 	
 	// Updating configuration
 	

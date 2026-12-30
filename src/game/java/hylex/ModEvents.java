@@ -322,7 +322,6 @@ public final class ModEvents {
 		s.equipInit = true;
 	}
 
-	// ------------------------------------------------------------------ things that happen (called from the hooks)
 
 	private static void equipped(EntityPlayerMP p, ItemStack st, int slot) {
 		for (int i = 0; i < LISTENERS.size(); ++i) {
@@ -360,6 +359,7 @@ public final class ModEvents {
 	}
 
 	public static void dimensionChange(EntityPlayerMP p, int from, int to) {
+		ModBus.post(new ModPlayerEvents.ChangeDimension(p, from, to));
 		ModRules.ensure();
 		for (int i = 0; i < LISTENERS.size(); ++i) {
 			try {

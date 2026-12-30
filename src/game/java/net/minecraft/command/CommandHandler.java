@@ -58,7 +58,7 @@ public class CommandHandler implements ICommandManager {
 		int j = 0;
 		if (icommand == null) {
 			ChatComponentTranslation chatcomponenttranslation = new ChatComponentTranslation(
-					"commands.generic.notFound", new Object[0]);
+					"Unknown command. Type \"/help\" for help.", new Object[0]);
 			chatcomponenttranslation.getChatStyle().setColor(EnumChatFormatting.RED);
 			sender.addChatMessage(chatcomponenttranslation);
 		} else if (icommand.canCommandSenderUseCommand(sender)) {
@@ -83,7 +83,7 @@ public class CommandHandler implements ICommandManager {
 			}
 		} else {
 			ChatComponentTranslation chatcomponenttranslation1 = new ChatComponentTranslation(
-					"commands.generic.permission", new Object[0]);
+					"I'm sorry, but you do not have permission to perform this command. Please contact the server administrators if you believe that this is in error.", new Object[0]);
 			chatcomponenttranslation1.getChatStyle().setColor(EnumChatFormatting.RED);
 			sender.addChatMessage(chatcomponenttranslation1);
 		}

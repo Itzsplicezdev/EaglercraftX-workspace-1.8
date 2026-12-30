@@ -360,6 +360,9 @@ public abstract class BlockLiquid extends Block {
 	}
 
 	public static BlockDynamicLiquid getFlowingBlock(Material materialIn) {
+if (materialIn instanceof hylex.ModFluidMaterial) {
+return ((hylex.ModFluidMaterial) materialIn).fluid.flowing;
+}
 		if (materialIn == Material.water) {
 			return Blocks.flowing_water;
 		} else if (materialIn == Material.lava) {
@@ -370,6 +373,9 @@ public abstract class BlockLiquid extends Block {
 	}
 
 	public static BlockStaticLiquid getStaticBlock(Material materialIn) {
+if (materialIn instanceof hylex.ModFluidMaterial) {
+return ((hylex.ModFluidMaterial) materialIn).fluid.still;
+}
 		if (materialIn == Material.water) {
 			return Blocks.water;
 		} else if (materialIn == Material.lava) {

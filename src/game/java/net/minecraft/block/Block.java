@@ -552,6 +552,9 @@ public class Block {
 	 * Spawns this Block's drops into the World as EntityItems.
 	 */
 	public void dropBlockAsItemWithChance(World world, BlockPos blockpos, IBlockState iblockstate, float f, int i) {
+if (!world.isRemote && hylex.ModDrops.block(this, world, blockpos, iblockstate, f, i)) {
+return;
+}
 		if (!world.isRemote) {
 			int j = this.quantityDroppedWithBonus(i, world.rand);
 

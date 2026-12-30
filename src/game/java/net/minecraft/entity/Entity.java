@@ -76,6 +76,7 @@ import net.minecraft.world.WorldServer;
  * 
  */
 public abstract class Entity implements ICommandSender {
+	public NBTTagCompound hylexData;
 	private static final AxisAlignedBB ZERO_AABB = new AxisAlignedBB(0.0D, 0.0D, 0.0D, 0.0D, 0.0D, 0.0D);
 	private static int nextEntityID;
 	private int entityId;
@@ -1325,6 +1326,9 @@ public abstract class Entity implements ICommandSender {
 	 * write extra data)
 	 */
 	public void writeToNBT(NBTTagCompound tagCompund) {
+		if (this.hylexData != null && !this.hylexData.hasNoTags()) {
+			tagCompund.setTag("HylexData", this.hylexData);
+		}
 		try {
 			tagCompund.setTag("Pos", this.newDoubleNBTList(new double[] { this.posX, this.posY, this.posZ }));
 			tagCompund.setTag("Motion",
@@ -1370,6 +1374,9 @@ public abstract class Entity implements ICommandSender {
 	 * read specialized data)
 	 */
 	public void readFromNBT(NBTTagCompound tagCompund) {
+		if (tagCompund.hasKey("HylexData", 10)) {
+			this.hylexData = tagCompund.getCompoundTag("HylexData");
+		}
 		try {
 			NBTTagList nbttaglist = tagCompund.getTagList("Pos", 6);
 			NBTTagList nbttaglist1 = tagCompund.getTagList("Motion", 6);
@@ -1493,7 +1500,9 @@ public abstract class Entity implements ICommandSender {
 			EntityItem entityitem = new EntityItem(this.worldObj, this.posX, this.posY + (double) offsetY, this.posZ,
 					itemStackIn);
 			entityitem.setDefaultPickupDelay();
-			this.worldObj.spawnEntityInWorld(entityitem);
+if (!hylex.ModDrops.capture(this, entityitem)) {
+this.worldObj.spawnEntityInWorld(entityitem);
+}
 			return entityitem;
 		} else {
 			return null;

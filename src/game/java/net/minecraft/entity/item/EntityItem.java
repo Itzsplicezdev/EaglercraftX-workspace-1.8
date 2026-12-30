@@ -321,6 +321,7 @@ public class EntityItem extends Entity {
 			int i = itemstack.stackSize;
 			if (this.delayBeforeCanPickup == 0
 					&& (this.owner == null || 6000 - this.age <= 200 || this.owner.equals(entityplayer.getName()))
+&& hylex.ModItemEvents.allowPickup(entityplayer, this)
 					&& entityplayer.inventory.addItemStackToInventory(itemstack)) {
 				if (itemstack.getItem() == Item.getItemFromBlock(Blocks.log)) {
 					entityplayer.triggerAchievement(AchievementList.mineWood);

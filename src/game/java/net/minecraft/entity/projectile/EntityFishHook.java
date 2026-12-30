@@ -530,7 +530,7 @@ public class EntityFishHook extends Entity {
 				b0 = 3;
 			} else if (this.ticksCatchable > 0) {
 				EntityItem entityitem = new EntityItem(this.worldObj, this.posX, this.posY, this.posZ,
-						this.getFishingResult());
+						hylex.ModDrops.fishing(this.angler, this.getFishingResult()));
 				double d1 = this.angler.posX - this.posX;
 				double d3 = this.angler.posY - this.posY;
 				double d5 = this.angler.posZ - this.posZ;

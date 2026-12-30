@@ -39,14 +39,8 @@ public class ClippingHelper {
 			double parDouble5, double parDouble6) {
 		for (int i = 0; i < 6; ++i) {
 			float[] afloat = this.frustum[i];
-			if (this.dot(afloat, parDouble1, parDouble2, parDouble3) <= 0.0D
-					&& this.dot(afloat, parDouble4, parDouble2, parDouble3) <= 0.0D
-					&& this.dot(afloat, parDouble1, parDouble5, parDouble3) <= 0.0D
-					&& this.dot(afloat, parDouble4, parDouble5, parDouble3) <= 0.0D
-					&& this.dot(afloat, parDouble1, parDouble2, parDouble6) <= 0.0D
-					&& this.dot(afloat, parDouble4, parDouble2, parDouble6) <= 0.0D
-					&& this.dot(afloat, parDouble1, parDouble5, parDouble6) <= 0.0D
-					&& this.dot(afloat, parDouble4, parDouble5, parDouble6) <= 0.0D) {
+			if (this.dot(afloat, afloat[0] > 0.0F ? parDouble4 : parDouble1,
+					afloat[1] > 0.0F ? parDouble5 : parDouble2, afloat[2] > 0.0F ? parDouble6 : parDouble3) <= 0.0D) {
 				return false;
 			}
 		}

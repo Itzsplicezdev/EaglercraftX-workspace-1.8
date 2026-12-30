@@ -11,6 +11,12 @@ public final class ModHooks {
 
 	public static class Hook {
 
+		public void renderHud(Minecraft mc, net.minecraft.client.gui.ScaledResolution res, float partialTicks) {
+		}
+
+		public void renderWorld(Minecraft mc, float partialTicks) {
+		}
+
 		public void gameStart(Minecraft mc) {
 		}
 
@@ -134,6 +140,28 @@ public final class ModHooks {
 				hooks[i].keyPressed(mc, key);
 			} catch (Throwable t) {
 				fail("keyPressed", t);
+			}
+		}
+	}
+
+	public static void renderHud(Minecraft mc, net.minecraft.client.gui.ScaledResolution res, float partialTicks) {
+		Hook[] hooks = all();
+		for (int i = 0; i < hooks.length; ++i) {
+			try {
+				hooks[i].renderHud(mc, res, partialTicks);
+			} catch (Throwable t) {
+				fail("renderHud", t);
+			}
+		}
+	}
+
+	public static void renderWorld(Minecraft mc, float partialTicks) {
+		Hook[] hooks = all();
+		for (int i = 0; i < hooks.length; ++i) {
+			try {
+				hooks[i].renderWorld(mc, partialTicks);
+			} catch (Throwable t) {
+				fail("renderWorld", t);
 			}
 		}
 	}

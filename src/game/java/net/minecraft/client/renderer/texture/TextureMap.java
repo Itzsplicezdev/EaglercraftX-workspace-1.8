@@ -540,7 +540,14 @@ public class TextureMap extends AbstractTexture implements ITickableTextureObjec
 		return textureatlassprite;
 	}
 
+	private int perfAnimationTick;
+
 	public void updateAnimations() {
+		int perfAnimations = net.minecraft.client.settings.PerfSettings.animations;
+		if (perfAnimations == 0 || (perfAnimations == 1 && (++this.perfAnimationTick & 1) == 0)) {
+			return;
+		}
+
 		if (isEaglerPBRMode) {
 			for (int j = 0, l = this.listAnimatedSprites.size(); j < l; ++j) {
 				this.listAnimatedSprites.get(j).updateAnimationPBR();

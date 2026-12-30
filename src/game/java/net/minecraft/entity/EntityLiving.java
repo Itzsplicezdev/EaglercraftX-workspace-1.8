@@ -148,6 +148,7 @@ public abstract class EntityLiving extends EntityLivingBase {
 	 * Sets the active target the Task system uses for tracking
 	 */
 	public void setAttackTarget(EntityLivingBase entitylivingbaseIn) {
+		entitylivingbaseIn = hylex.ModEntityHooks.target(this, entitylivingbaseIn);
 		this.attackTarget = entitylivingbaseIn;
 	}
 

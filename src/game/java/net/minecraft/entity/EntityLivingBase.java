@@ -78,6 +78,7 @@ import net.minecraft.world.WorldServer;
  * 
  */
 public abstract class EntityLivingBase extends Entity {
+	public boolean hylexDeathPosted;
 	private static final EaglercraftUUID sprintingSpeedBoostModifierUUID = EaglercraftUUID
 			.fromString("662A6B8D-DA3E-4C1C-8813-96EA6097278D");
 	private static final AttributeModifier sprintingSpeedBoostModifier = (new AttributeModifier(
@@ -239,7 +240,8 @@ public abstract class EntityLivingBase extends Entity {
 		boolean flag1 = flag && ((EntityPlayer) this).capabilities.disableDamage;
 		if (this.isEntityAlive()) {
 			if (this.isInsideOfMaterial(Material.water)) {
-				if (!this.canBreatheUnderwater() && !this.isPotionActive(Potion.waterBreathing.id) && !flag1) {
+				if (!flag1 && !hylex.ModMoveEvents.breathe(this,
+						this.canBreatheUnderwater() || this.isPotionActive(Potion.waterBreathing.id))) {
 					this.setAir(this.decreaseAirSupply(this.getAir()));
 					if (this.getAir() == -20) {
 						this.setAir(0);
@@ -320,6 +322,9 @@ public abstract class EntityLivingBase extends Entity {
 	 * creation
 	 */
 	protected void onDeathUpdate() {
+		if (!hylex.ModEntityHooks.allowDeathUpdate(this)) {
+			return;
+		}
 		++this.deathTime;
 		if (this.deathTime == 20) {
 			if (!this.worldObj.isRemote && (this.recentlyHit > 0 || this.isPlayer()) && this.canDropLoot()
@@ -716,6 +721,10 @@ public abstract class EntityLivingBase extends Entity {
 	 * Heal living entity (param: amount of half-hearts)
 	 */
 	public void heal(float f) {
+		f = hylex.ModEntityHooks.heal(this, f);
+		if (f <= 0.0F) {
+			return;
+		}
 		float f1 = this.getHealth();
 		if (f1 > 0.0F) {
 			this.setHealth(f1 + f);
@@ -746,6 +755,11 @@ public abstract class EntityLivingBase extends Entity {
 			} else if (damagesource.isFireDamage() && this.isPotionActive(Potion.fireResistance)) {
 				return false;
 			} else {
+				f = hylex.ModBusHooks.hurt(this, damagesource, f);
+				if (f < 0.0F) {
+					return false;
+				}
+
 				if ((damagesource == DamageSource.anvil || damagesource == DamageSource.fallingBlock)
 						&& this.getEquipmentInSlot(4) != null) {
 					this.getEquipmentInSlot(4).damageItem((int) (f * 4.0F + this.rand.nextFloat() * f * 2.0F), this);
@@ -811,7 +825,7 @@ public abstract class EntityLivingBase extends Entity {
 					}
 				}
 
-				if (this.getHealth() <= 0.0F) {
+				if (this.getHealth() <= 0.0F && hylex.ModEntityHooks.allowDamageDeath(this, damagesource)) {
 					String s = this.getDeathSound();
 					if (flag && s != null) {
 						this.playSound(s, this.getSoundVolume(), this.getSoundPitch());
@@ -874,11 +888,13 @@ public abstract class EntityLivingBase extends Entity {
 			}
 
 			if (this.canDropLoot() && this.worldObj.getGameRules().getBoolean("doMobLoot")) {
+hylex.ModDrops.beginMob(this);
 				this.dropFewItems(this.recentlyHit > 0, i);
 				this.dropEquipment(this.recentlyHit > 0, i);
 				if (this.recentlyHit > 0 && this.rand.nextFloat() < 0.025F + (float) i * 0.01F) {
 					this.addRandomDrop();
 				}
+hylex.ModDrops.endMob(this, damagesource, i);
 			}
 		}
 
@@ -943,6 +959,10 @@ public abstract class EntityLivingBase extends Entity {
 	 * returns true if this entity is by a ladder, false otherwise
 	 */
 	public boolean isOnLadder() {
+		return hylex.ModMoveEvents.climb(this, this.isOnVanillaLadder());
+	}
+
+	private boolean isOnVanillaLadder() {
 		int i = MathHelper.floor_double(this.posX);
 		int j = MathHelper.floor_double(this.getEntityBoundingBox().minY);
 		int k = MathHelper.floor_double(this.posZ);
@@ -959,6 +979,12 @@ public abstract class EntityLivingBase extends Entity {
 	}
 
 	public void fall(float f, float f1) {
+		float[] hylexFall = hylex.ModEntityHooks.fall(this, f, f1);
+		if (hylexFall == null) {
+			return;
+		}
+		f = hylexFall[0];
+		f1 = hylexFall[1];
 		super.fall(f, f1);
 		PotionEffect potioneffect = this.getActivePotionEffect(Potion.jump);
 		float f2 = potioneffect != null ? (float) (potioneffect.getAmplifier() + 1) : 0.0F;
@@ -1341,6 +1367,8 @@ public abstract class EntityLivingBase extends Entity {
 	 */
 	public void moveEntityWithHeading(float f, float f1) {
 		if (this.isServerWorld()) {
+if (hylex.ModFluids.move(this, f, f1)) {
+} else
 			if (!this.isInWater() || this instanceof EntityPlayer && ((EntityPlayer) this).capabilities.isFlying) {
 				if (!this.isInLava() || this instanceof EntityPlayer && ((EntityPlayer) this).capabilities.isFlying) {
 					float f6 = 0.91F;
@@ -1434,7 +1462,7 @@ public abstract class EntityLivingBase extends Entity {
 					f4 += (this.getAIMoveSpeed() * 1.0F - f4) * f5 / 3.0F;
 				}
 
-				this.moveFlying(f, f1, f4);
+				this.moveFlying(f, f1, hylex.ModMoveEvents.swimSpeed(this, f4));
 				this.moveEntity(this.motionX, this.motionY, this.motionZ);
 				this.motionX *= (double) f3;
 				this.motionY *= 0.800000011920929D;
@@ -1660,7 +1688,9 @@ public abstract class EntityLivingBase extends Entity {
 		}
 
 		if (this.isJumping) {
-			if (this.isInWater()) {
+if (hylex.ModFluids.in(this)) {
+this.motionY += 0.03999999910593033D;
+} else if (this.isInWater()) {
 				this.updateAITick();
 			} else if (this.isInLava()) {
 				this.handleJumpLava();

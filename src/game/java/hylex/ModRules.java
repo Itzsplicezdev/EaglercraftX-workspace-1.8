@@ -100,7 +100,6 @@ public final class ModRules {
 			return this;
 		}
 
-		/** triggers: death, equip:<item>, use:<item>, kill:<entity>. scope: inside or near (within radius blocks). */
 		public Rule removeOn(String[] triggers, String scope, int radius, String message) {
 			List<Trigger> l = new ArrayList<Trigger>();
 			for (String t : triggers) {

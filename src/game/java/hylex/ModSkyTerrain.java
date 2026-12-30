@@ -88,7 +88,7 @@ public final class ModSkyTerrain {
 
 		static Profile build(BiomeGenBase biome) {
 			if (!(biome instanceof ModBiome) || ((ModBiome) biome).terrainMode() != ModTerrain.SKY) {
-				Profile p = new Profile(false); // a non-sky biome inside an island dimension: open void
+				Profile p = new Profile(false);
 				p.v[DENSITY] = 0.0D;
 				p.v[THICKNESS] = 1.0D;
 				p.v[HEIGHT] = 90.0D;
@@ -240,7 +240,7 @@ public final class ModSkyTerrain {
 			}
 		}
 		String s = sb.toString();
-		return s.startsWith("sky") && s.length() > 3 && !s.equals("sky") ? s.substring(3) : s; // "skyHeight" = "height"
+		return s.startsWith("sky") && s.length() > 3 && !s.equals("sky") ? s.substring(3) : s;
 	}
 
 	private static final Map<BiomeGenBase, Profile> PROFILES = new HashMap<BiomeGenBase, Profile>();
@@ -328,7 +328,6 @@ public final class ModSkyTerrain {
 				raw[i][j] = profile(b).v;
 			}
 		}
-		// smoothed parameters on the 5x5 lattice inside the chunk (box filter of radius r cells)
 		double[][][] lat = new double[5][5][];
 		int w = (2 * r + 1) * (2 * r + 1);
 		for (int a = 0; a < 5; ++a) {
@@ -379,14 +378,12 @@ public final class ModSkyTerrain {
 		for (int li = 0; li < this.layers; ++li) {
 			long ls = this.seed + (long) li * 0x5DEECE66DL;
 			double shrink = li == 0 ? 1.0D : Math.pow(p[LAYER_SHRINK], li);
-			double sc = p[SCALE] * (1.0D + li * 0.5D); // higher layers: smaller islands
+			double sc = p[SCALE] * (1.0D + li * 0.5D);
 
-			// 1. is there island here, and how far inside it (0 at the coast, 1 deep inside)
-			// the outline uses one octave less and a softer roughness than the hills: clean coasts, no confetti
 			double m = clamp(fbm(ls ^ MASK, x * sc, z * sc, Math.max(1, this.octaves - 1), rough * 0.8D) * 1.8D, -1.0D,
 					1.0D) * 0.5D + 0.5D;
 			double dens = p[DENSITY] * shrink;
-			double t = 0.5D + (0.5D - dens) * 0.45D; // calibrated so density is roughly the share of sky covered
+			double t = 0.5D + (0.5D - dens) * 0.45D;
 			double isl = dens <= 0.0D ? 0.0D : smooth(t, t + p[EDGE], m);
 			double hw = 0.0D;
 			if (li == 0 && p[HOME] > 0.0D) {
@@ -398,7 +395,6 @@ public final class ModSkyTerrain {
 				continue;
 			}
 
-			// 2. top surface: region drift + hills (flattened) + optional ridged peaks - coastal drop
 			double drift = fbm(ls ^ DRIFT, x * p[DRIFT_SCALE], z * p[DRIFT_SCALE], 2, 0.5D) * 1.6D;
 			double h = clamp(fbm(ls ^ HILL, x * p[HILL_SCALE], z * p[HILL_SCALE], this.octaves, rough) * 1.6D, -1.0D, 1.0D);
 			double fl = p[FLATNESS];
@@ -419,7 +415,6 @@ public final class ModSkyTerrain {
 				top += (p[HOME_HEIGHT] - top) * hw;
 			}
 
-			// 3. underside
 			double bn = fbm(ls ^ BOTTOM, x * sc * 5.0D, z * sc * 5.0D, 2, 0.5D);
 			double depth = p[THICKNESS] * shrink * Math.pow(isl, p[UNDERSIDE])
 					* (1.0D - p[BOTTOM_NOISE] * 0.5D * (1.0D + clamp(bn * 1.6D, -1.0D, 1.0D)));
@@ -427,7 +422,7 @@ public final class ModSkyTerrain {
 				depth = Math.max(depth, p[HOME_DEPTH] * hw);
 			}
 			if (depth < Math.max(1.0D, p[MIN_THICKNESS] * (hw > 0.0D ? 0.0D : 1.0D))) {
-				continue; // too thin: open sky, gives a clean natural coastline
+				continue;
 			}
 
 			int yt = (int) Math.round(clamp(top, 2.0D, 255.0D));
@@ -443,7 +438,6 @@ public final class ModSkyTerrain {
 		}
 	}
 
-	// ------------------------------------------------------------------ noise (gradient noise, deterministic)
 
 	private static final double[] GX = new double[16], GZ = new double[16];
 
@@ -470,7 +464,6 @@ public final class ModSkyTerrain {
 		return t * t * t * (t * (t * 6.0D - 15.0D) + 10.0D);
 	}
 
-	/** Smooth gradient noise, about -1..1. */
 	static double noise(long seed, double x, double z) {
 		double flx = Math.floor(x), flz = Math.floor(z);
 		int ix = (int) flx, iz = (int) flz;
@@ -484,7 +477,6 @@ public final class ModSkyTerrain {
 		return (ab + (cd - ab) * w) * 1.41D;
 	}
 
-	/** Fractal noise: 'octaves' layers, each twice as fine and 'rough' times as strong. About -1..1 (narrower). */
 	static double fbm(long seed, double x, double z, int octaves, double rough) {
 		double sum = 0.0D, amp = 1.0D, norm = 0.0D, f = 1.0D;
 		for (int i = 0; i < octaves; ++i) {

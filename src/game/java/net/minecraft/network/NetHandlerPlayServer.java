@@ -741,6 +741,12 @@ public class NetHandlerPlayServer implements INetHandlerPlayServer, ITickable {
 				}
 			}
 
+if (!s.startsWith("/")) {
+s = hylex.ModChatEvents.send(this.playerEntity, s);
+if (s == null) {
+return;
+}
+}
 			if (s.startsWith("/")) {
 				this.handleSlashCommand(s);
 			} else {
@@ -1116,6 +1122,9 @@ public class NetHandlerPlayServer implements INetHandlerPlayServer, ITickable {
 	 * signing
 	 */
 	public void processVanilla250Packet(C17PacketCustomPayload c17packetcustompayload) {
+		if (hylex.ModNet.receiveOnServer(this.playerEntity, c17packetcustompayload)) {
+			return;
+		}
 		if ("MC|BEdit".equals(c17packetcustompayload.getChannelName())) {
 			PacketBuffer packetbuffer3 = c17packetcustompayload.getBufferData();
 

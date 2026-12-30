@@ -651,6 +651,7 @@ public abstract class StructureComponent {
 			TileEntity tileentity = world.getTileEntity(blockpos);
 			if (tileentity instanceof TileEntityChest) {
 				WeightedRandomChestContent.generateChestContents(random, list, (TileEntityChest) tileentity, l);
+hylex.ModDrops.chest(this, (TileEntityChest) tileentity, random);
 			}
 
 			return true;

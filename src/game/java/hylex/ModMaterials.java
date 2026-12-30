@@ -174,7 +174,6 @@ public final class ModMaterials {
 
 	public static void setAttack(Multimap<String, AttributeModifier> map, float damage, AttributeModifier modifier) {
 		String key = SharedMonsterAttributes.attackDamage.getAttributeUnlocalizedName();
-		// Teavm limitations so forgive me here lol
 		map.get(key).clear();
 		if (damage > 0.0F) {
 			map.put(key, modifier);
